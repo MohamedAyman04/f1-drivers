@@ -3,3 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 .vscode/
 .venv/
+
+# Member 3: API keys and turn logs stay local
+llm_keys.txt
+.env
+m3/logs/
