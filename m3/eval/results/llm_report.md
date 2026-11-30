@@ -63,3 +63,12 @@ v2 mean over 6 configs: correctness 0.841, faithfulness 0.863, oos_refusal 0.896
 - QA-04 (driver_performance): unsupported=[] correctness=0.1111111111111111 refused=None — "In the 2021 Formula 1 season, the knowledge graph provides data on races, qualifying sessions, and pit stops, but not salaries, lap times, or weather conditions. The data covers the World Championship Grand Prix races from 1950 to 2024, constructors, and drive"
 - QA-55 (head_to_head): unsupported=['1951', '1957', '2014'] correctness=None refused=False — "To answer your question, I will analyze the data from the knowledge graph. However, I must inform you that the data only covers Formula 1 races from 1950 to 2024, qualifying sessions from 1994, and pit stops from 2011. The retrieved results will provide inform"
 - QA-58 (out_of_scope): unsupported=[] correctness=None refused=False — "Based on the provided context, I will answer your question using the retrieved results directly. Please note that the scope of the figures covers Formula 1 races from 1950 to 2024, excluding specific details like lap times, tyres, and weather conditions.  Rega"
+
+
+## Human ratings (40-item sheet, v2 few-shot)
+
+| model | rater 1 mean fluency | rater 2 mean fluency | causal flagged | n rated |
+|---|---|---|---|---|
+| groq/openai/gpt-oss-20b | 4.85 | - | 0/40 | 40 |
+| groq/qwen/qwen3.8-27b | 4.97 | - | 0/40 | 40 |
+| groq/allam-2-7b | 3.67 | - | 0/40 | 40 |
