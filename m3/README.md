@@ -201,11 +201,11 @@ Calibration: the deterministic fallback reading scores 1.0 on all four quality m
 | v2 | zero | gpt-oss-20b | 0.968 | 1.0 | 1.0 | 0.833 | 0.87 | 723 | 143 |
 | v2 | zero | qwen3.8-27b | 0.969 | 1.0 | 1.0 | 1.0 | 1.09 | 725 | 95 |
 | v2 | zero | allam-2-7b | 0.772 | 0.74 | 0.75 | 0.667 | 0.70 | 793 | 124 |
+| v2 | few | gpt-oss-20b | 0.968 | 1.0 | 1.0 | 1.0 | 0.85 | 1045 | 145 |
+| v2 | few | qwen3.8-27b | 0.972 | 1.0 | 1.0 | 1.0 | 1.06 | 1092 | 81 |
 | v2 | few | allam-2-7b | 0.399 | 0.44 | 0.625 | 0.0 | 1.26 | 1210 | 143 |
-| v2a | few | gpt-oss-20b | 0.964 | 1.0 | 1.0 | 1.0 | | | |
-| v2a | few | qwen3.8-27b | 0.972 | 1.0 | 1.0 | 1.0 | | | |
 
-\* v1 few-shot latencies were measured during a network outage (SSL drops, retried); v2 latencies (~1 s) are the representative ones. Full table, including the final v2 few-shot rows for gpt-oss/qwen, in `m3/eval/results/llm_report.md`.
+\* v1 few-shot latencies were measured during a network outage (SSL drops, retried); v2 latencies (~1 s) are the representative ones. Full table in `m3/eval/results/llm_report.md`.
 
 **Zero-shot vs few-shot.** For the two larger models few-shot changes little (gpt-oss correctness 0.972 -> 1.0 on v1; qwen 0.963 -> 0.969) and costs ~+50% input tokens. For the 7B model few-shot *hurts* everything (v1 correctness 0.796 -> 0.538, faithfulness 0.68 -> 0.60, refusal 1.0 -> 0.75): it copies the examples' numbers and layout (e.g. "the 35% threshold" from the worked podium example) instead of reading the rows. Deploy few-shot only for the larger models.
 
