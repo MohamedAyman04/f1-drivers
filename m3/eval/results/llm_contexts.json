@@ -1,0 +1,2524 @@
+[
+ {
+  "id": "QA-01",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "driver_performance",
+  "in_sheet": true,
+  "question": "How many podiums did Charles Leclerc get in 2022?",
+  "entities": {
+   "driver": "Charles Leclerc",
+   "year": 2022
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_season_or_career_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH d,\n     min(s.year) AS First_Season,\n     max(s.year) AS Last_Season,\n     count(res) AS Entries,\n     count(DISTINCT CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN r END) AS Starts,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(CASE WHEN res.points > 0 THEN 1 END) AS Points_Finishes,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+') THEN 1 END) AS Retirements,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish\nRETURN d.forename + ' ' + d.surname AS Driver,\n       First_Season,\n       Last_Season,\n       Entries,\n       Starts,\n       Points,\n       Wins,\n       Podiums,\n       Points_Finishes,\n       Retirements,\n       Best_Finish,\n       Avg_Finish\nLIMIT 10",
+  "params": {
+   "driverId": 844,
+   "year": 2022,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Driver": "Charles Leclerc",
+    "First_Season": 2022,
+    "Last_Season": 2022,
+    "Entries": 22,
+    "Starts": 22,
+    "Points": 291.0,
+    "Wins": 3,
+    "Podiums": 11,
+    "Points_Finishes": 19,
+    "Retirements": 3,
+    "Best_Finish": 1,
+    "Avg_Finish": 5.5
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-02",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "driver_performance",
+  "in_sheet": true,
+  "question": "How many points and wins did Max Verstappen score in the 2023 season?",
+  "entities": {
+   "driver": "Max Verstappen",
+   "year": 2023
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_season_or_career_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH d,\n     min(s.year) AS First_Season,\n     max(s.year) AS Last_Season,\n     count(res) AS Entries,\n     count(DISTINCT CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN r END) AS Starts,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(CASE WHEN res.points > 0 THEN 1 END) AS Points_Finishes,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+') THEN 1 END) AS Retirements,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish\nRETURN d.forename + ' ' + d.surname AS Driver,\n       First_Season,\n       Last_Season,\n       Entries,\n       Starts,\n       Points,\n       Wins,\n       Podiums,\n       Points_Finishes,\n       Retirements,\n       Best_Finish,\n       Avg_Finish\nLIMIT 10",
+  "params": {
+   "driverId": 830,
+   "year": 2023,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Driver": "Max Verstappen",
+    "First_Season": 2023,
+    "Last_Season": 2023,
+    "Entries": 22,
+    "Starts": 22,
+    "Points": 530.0,
+    "Wins": 19,
+    "Podiums": 21,
+    "Points_Finishes": 22,
+    "Retirements": 0,
+    "Best_Finish": 1,
+    "Avg_Finish": 1.27
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-03",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "driver_performance",
+  "in_sheet": true,
+  "question": "What are Fernando Alonso's career Grand Prix wins, podiums, and points?",
+  "entities": {
+   "driver": "Fernando Alonso"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_season_or_career_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH d,\n     min(s.year) AS First_Season,\n     max(s.year) AS Last_Season,\n     count(res) AS Entries,\n     count(DISTINCT CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN r END) AS Starts,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(CASE WHEN res.points > 0 THEN 1 END) AS Points_Finishes,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+') THEN 1 END) AS Retirements,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish\nRETURN d.forename + ' ' + d.surname AS Driver,\n       First_Season,\n       Last_Season,\n       Entries,\n       Starts,\n       Points,\n       Wins,\n       Podiums,\n       Points_Finishes,\n       Retirements,\n       Best_Finish,\n       Avg_Finish\nLIMIT 10",
+  "params": {
+   "driverId": 4,
+   "year": null,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Driver": "Fernando Alonso",
+    "First_Season": 2001,
+    "Last_Season": 2024,
+    "Entries": 404,
+    "Starts": 402,
+    "Points": 2329.0,
+    "Wins": 32,
+    "Podiums": 106,
+    "Points_Finishes": 264,
+    "Retirements": 79,
+    "Best_Finish": 1,
+    "Avg_Finish": 8.49
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-04",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "driver_performance",
+  "in_sheet": true,
+  "question": "Return each driver's total Grand Prix points and wins in the 2021 season.",
+  "entities": {
+   "year": 2021
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "season_driver_leaderboard",
+  "cypher": "MATCH (s:Season {year: $year})<-[:IN_SEASON]-(r:Race)<-[:FOR_RACE]-(res:Result)-[:BY_DRIVER]->(d:Driver)\nWITH d,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(DISTINCT r) AS Races_Entered\nRETURN d.forename + ' ' + d.surname AS Driver,\n       Points,\n       Wins,\n       Podiums,\n       Races_Entered\nORDER BY Points DESC, Wins DESC, Driver ASC\nLIMIT 25",
+  "params": {
+   "year": 2021
+  },
+  "rows": [
+   {
+    "Driver": "Max Verstappen",
+    "Points": 388.5,
+    "Wins": 10,
+    "Podiums": 18,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Lewis Hamilton",
+    "Points": 385.5,
+    "Wins": 8,
+    "Podiums": 17,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Valtteri Bottas",
+    "Points": 219.0,
+    "Wins": 1,
+    "Podiums": 11,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Sergio Pérez",
+    "Points": 190.0,
+    "Wins": 1,
+    "Podiums": 5,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Carlos Sainz",
+    "Points": 163.5,
+    "Wins": 0,
+    "Podiums": 4,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Lando Norris",
+    "Points": 160.0,
+    "Wins": 0,
+    "Podiums": 4,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Charles Leclerc",
+    "Points": 159.0,
+    "Wins": 0,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Daniel Ricciardo",
+    "Points": 114.0,
+    "Wins": 1,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Pierre Gasly",
+    "Points": 110.0,
+    "Wins": 0,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Fernando Alonso",
+    "Points": 81.0,
+    "Wins": 0,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Esteban Ocon",
+    "Points": 74.0,
+    "Wins": 1,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Sebastian Vettel",
+    "Points": 43.0,
+    "Wins": 0,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Lance Stroll",
+    "Points": 34.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Yuki Tsunoda",
+    "Points": 32.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "George Russell",
+    "Points": 16.0,
+    "Wins": 0,
+    "Podiums": 1,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Kimi Räikkönen",
+    "Points": 10.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 20
+   },
+   {
+    "Driver": "Nicholas Latifi",
+    "Points": 7.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Antonio Giovinazzi",
+    "Points": 3.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Mick Schumacher",
+    "Points": 0.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Nikita Mazepin",
+    "Points": 0.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 22
+   },
+   {
+    "Driver": "Robert Kubica",
+    "Points": 0.0,
+    "Wins": 0,
+    "Podiums": 0,
+    "Races_Entered": 2
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-09",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "constructor_performance",
+  "in_sheet": true,
+  "question": "How reliable was Williams between 2014 and 2021?",
+  "entities": {
+   "constructor": "Williams",
+   "start_year": 2014,
+   "end_year": 2021
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "constructor_period_performance",
+  "cypher": "MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status),\n      (r)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE c.constructorId IN $constructorIds\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\n  AND ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH c,\n     min(s.year) AS Start_Season,\n     max(s.year) AS End_Season,\n     count(res) AS Entries,\n     count(CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN 1 END) AS Starts,\n     count(CASE WHEN st.status = 'Finished' OR st.status STARTS WITH '+' THEN 1 END) AS Classified,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+' OR st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']) THEN 1 END) AS Retirements,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums\nRETURN c.constructor_name AS Constructor,\n       Start_Season,\n       End_Season,\n       Entries,\n       Starts,\n       Classified,\n       Retirements,\n       round(toFloat(Classified) / Entries, 4) AS Reliability,\n       round(toFloat(Classified) / CASE WHEN Starts > 0 THEN Starts ELSE 1 END, 4) AS Classified_Start_Share,\n       Points,\n       Wins,\n       Podiums\nORDER BY Wins DESC, Points DESC, Constructor ASC\nLIMIT 10",
+  "params": {
+   "constructorIds": [
+    3
+   ],
+   "circuitId": null,
+   "year": null,
+   "start_year": 2014,
+   "end_year": 2021
+  },
+  "rows": [
+   {
+    "Constructor": "Williams",
+    "Start_Season": 2014,
+    "End_Season": 2021,
+    "Entries": 320,
+    "Starts": 319,
+    "Classified": 266,
+    "Retirements": 53,
+    "Reliability": 0.8313,
+    "Classified_Start_Share": 0.8339,
+    "Points": 829.0,
+    "Wins": 0,
+    "Podiums": 16
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-10",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "constructor_performance",
+  "in_sheet": true,
+  "question": "What was Ferrari's reliability rate, wins, and total points in the 2022 season?",
+  "entities": {
+   "constructor": "Ferrari",
+   "year": 2022
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "constructor_period_performance",
+  "cypher": "MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status),\n      (r)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE c.constructorId IN $constructorIds\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\n  AND ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH c,\n     min(s.year) AS Start_Season,\n     max(s.year) AS End_Season,\n     count(res) AS Entries,\n     count(CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN 1 END) AS Starts,\n     count(CASE WHEN st.status = 'Finished' OR st.status STARTS WITH '+' THEN 1 END) AS Classified,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+' OR st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']) THEN 1 END) AS Retirements,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums\nRETURN c.constructor_name AS Constructor,\n       Start_Season,\n       End_Season,\n       Entries,\n       Starts,\n       Classified,\n       Retirements,\n       round(toFloat(Classified) / Entries, 4) AS Reliability,\n       round(toFloat(Classified) / CASE WHEN Starts > 0 THEN Starts ELSE 1 END, 4) AS Classified_Start_Share,\n       Points,\n       Wins,\n       Podiums\nORDER BY Wins DESC, Points DESC, Constructor ASC\nLIMIT 10",
+  "params": {
+   "constructorIds": [
+    6
+   ],
+   "circuitId": null,
+   "year": 2022,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Constructor": "Ferrari",
+    "Start_Season": 2022,
+    "End_Season": 2022,
+    "Entries": 44,
+    "Starts": 44,
+    "Classified": 35,
+    "Retirements": 9,
+    "Reliability": 0.7955,
+    "Classified_Start_Share": 0.7955,
+    "Points": 519.0,
+    "Wins": 4,
+    "Podiums": 20
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-11",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "constructor_performance",
+  "in_sheet": true,
+  "question": "How many wins, podiums, and classified finishes did Red Bull get between 2022 and 2024?",
+  "entities": {
+   "constructor": "Red Bull",
+   "start_year": 2022,
+   "end_year": 2024
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "constructor_period_performance",
+  "cypher": "MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status),\n      (r)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE c.constructorId IN $constructorIds\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\n  AND ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH c,\n     min(s.year) AS Start_Season,\n     max(s.year) AS End_Season,\n     count(res) AS Entries,\n     count(CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN 1 END) AS Starts,\n     count(CASE WHEN st.status = 'Finished' OR st.status STARTS WITH '+' THEN 1 END) AS Classified,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+' OR st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']) THEN 1 END) AS Retirements,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums\nRETURN c.constructor_name AS Constructor,\n       Start_Season,\n       End_Season,\n       Entries,\n       Starts,\n       Classified,\n       Retirements,\n       round(toFloat(Classified) / Entries, 4) AS Reliability,\n       round(toFloat(Classified) / CASE WHEN Starts > 0 THEN Starts ELSE 1 END, 4) AS Classified_Start_Share,\n       Points,\n       Wins,\n       Podiums\nORDER BY Wins DESC, Points DESC, Constructor ASC\nLIMIT 10",
+  "params": {
+   "constructorIds": [
+    9
+   ],
+   "circuitId": null,
+   "year": null,
+   "start_year": 2022,
+   "end_year": 2024
+  },
+  "rows": [
+   {
+    "Constructor": "Red Bull",
+    "Start_Season": 2022,
+    "End_Season": 2024,
+    "Entries": 136,
+    "Starts": 136,
+    "Classified": 123,
+    "Retirements": 13,
+    "Reliability": 0.9044,
+    "Classified_Start_Share": 0.9044,
+    "Points": 2051.0,
+    "Wins": 47,
+    "Podiums": 76
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-12",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "constructor_performance",
+  "in_sheet": true,
+  "question": "For 2014 to 2021, rank constructors with at least 100 entries by their classified finish reliability.",
+  "entities": {
+   "start_year": 2014,
+   "end_year": 2021,
+   "min_entries": 100
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "all_constructors_reliability_ranking",
+  "cypher": "MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\n  AND ($year IS NULL OR s.year = $year)\nWITH c.constructor_name AS Constructor,\n     count(res) AS Entries,\n     count(CASE WHEN st.status = 'Finished' OR st.status STARTS WITH '+' THEN 1 END) AS Classified,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins\nWHERE Entries >= coalesce($min_entries, 100)\nRETURN Constructor,\n       Entries,\n       Classified,\n       round(toFloat(Classified) / Entries, 6) AS Reliability,\n       Points,\n       Wins\nORDER BY Reliability DESC, Entries DESC, Constructor ASC\nLIMIT 20",
+  "params": {
+   "year": null,
+   "start_year": 2014,
+   "end_year": 2021,
+   "min_entries": 100
+  },
+  "rows": [
+   {
+    "Constructor": "Mercedes",
+    "Entries": 320,
+    "Classified": 298,
+    "Reliability": 0.93125,
+    "Points": 5408.5,
+    "Wins": 111
+   },
+   {
+    "Constructor": "Alfa Romeo",
+    "Entries": 120,
+    "Classified": 109,
+    "Reliability": 0.908333,
+    "Points": 78.0,
+    "Wins": 0
+   },
+   {
+    "Constructor": "Ferrari",
+    "Entries": 320,
+    "Classified": 277,
+    "Reliability": 0.865625,
+    "Points": 3092.5,
+    "Wins": 17
+   },
+   {
+    "Constructor": "Force India",
+    "Entries": 200,
+    "Classified": 169,
+    "Reliability": 0.845,
+    "Points": 762.0,
+    "Wins": 0
+   },
+   {
+    "Constructor": "Williams",
+    "Entries": 320,
+    "Classified": 266,
+    "Reliability": 0.83125,
+    "Points": 829.0,
+    "Wins": 0
+   },
+   {
+    "Constructor": "Red Bull",
+    "Entries": 320,
+    "Classified": 263,
+    "Reliability": 0.821875,
+    "Points": 3161.5,
+    "Wins": 28
+   },
+   {
+    "Constructor": "McLaren",
+    "Entries": 320,
+    "Classified": 248,
+    "Reliability": 0.775,
+    "Points": 997.0,
+    "Wins": 1
+   },
+   {
+    "Constructor": "Haas F1 Team",
+    "Entries": 244,
+    "Classified": 188,
+    "Reliability": 0.770492,
+    "Points": 200.0,
+    "Wins": 0
+   },
+   {
+    "Constructor": "Renault",
+    "Entries": 200,
+    "Classified": 151,
+    "Reliability": 0.755,
+    "Points": 459.0,
+    "Wins": 0
+   },
+   {
+    "Constructor": "Sauber",
+    "Entries": 200,
+    "Classified": 149,
+    "Reliability": 0.745,
+    "Points": 91.0,
+    "Wins": 0
+   },
+   {
+    "Constructor": "Toro Rosso",
+    "Entries": 242,
+    "Classified": 180,
+    "Reliability": 0.743802,
+    "Points": 331.0,
+    "Wins": 0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-13",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "head_to_head",
+  "in_sheet": true,
+  "question": "Who finished ahead more often, Lando Norris or Daniel Ricciardo at McLaren?",
+  "entities": {
+   "driver1": "Lando Norris",
+   "driver2": "Daniel Ricciardo",
+   "constructor": "McLaren"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "teammate_race_head_to_head",
+  "cypher": "MATCH (d1:Driver {driverId: $driver1Id})<-[:BY_DRIVER]-(res1:Result)-[:FOR_RACE]->(r:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(d2:Driver {driverId: $driver2Id}),\n      (res1)-[:FOR_CONSTRUCTOR]->(c:Constructor)<-[:FOR_CONSTRUCTOR]-(res2)\nWHERE ($constructorId IS NULL OR c.constructorId = $constructorId)\n  AND ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\nRETURN c.constructor_name AS Constructor,\n       d1.forename + ' ' + d1.surname AS Driver_1,\n       d2.forename + ' ' + d2.surname AS Driver_2,\n       count(DISTINCT r) AS Shared_Races,\n       count(CASE WHEN res1.positionOrder < res2.positionOrder THEN 1 END) AS Driver_1_Ahead,\n       count(CASE WHEN res2.positionOrder < res1.positionOrder THEN 1 END) AS Driver_2_Ahead,\n       sum(res1.points) AS Driver_1_Points,\n       sum(res2.points) AS Driver_2_Points,\n       count(CASE WHEN res1.positionOrder = 1 THEN 1 END) AS Driver_1_Wins,\n       count(CASE WHEN res2.positionOrder = 1 THEN 1 END) AS Driver_2_Wins,\n       count(CASE WHEN res1.positionOrder <= 3 THEN 1 END) AS Driver_1_Podiums,\n       count(CASE WHEN res2.positionOrder <= 3 THEN 1 END) AS Driver_2_Podiums\nORDER BY Shared_Races DESC\nLIMIT 10",
+  "params": {
+   "driver1Id": 846,
+   "driver2Id": 817,
+   "constructorId": 1,
+   "year": null,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Constructor": "McLaren",
+    "Driver_1": "Lando Norris",
+    "Driver_2": "Daniel Ricciardo",
+    "Shared_Races": 44,
+    "Driver_1_Ahead": 32,
+    "Driver_2_Ahead": 12,
+    "Driver_1_Points": 276.0,
+    "Driver_2_Points": 148.0,
+    "Driver_1_Wins": 0,
+    "Driver_2_Wins": 1,
+    "Driver_1_Podiums": 5,
+    "Driver_2_Podiums": 1
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-14",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "head_to_head",
+  "in_sheet": true,
+  "question": "Compare Lewis Hamilton and Valtteri Bottas in races where they drove for the same constructor.",
+  "entities": {
+   "driver1": "Lewis Hamilton",
+   "driver2": "Valtteri Bottas"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "teammate_race_head_to_head",
+  "cypher": "MATCH (d1:Driver {driverId: $driver1Id})<-[:BY_DRIVER]-(res1:Result)-[:FOR_RACE]->(r:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(d2:Driver {driverId: $driver2Id}),\n      (res1)-[:FOR_CONSTRUCTOR]->(c:Constructor)<-[:FOR_CONSTRUCTOR]-(res2)\nWHERE ($constructorId IS NULL OR c.constructorId = $constructorId)\n  AND ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\nRETURN c.constructor_name AS Constructor,\n       d1.forename + ' ' + d1.surname AS Driver_1,\n       d2.forename + ' ' + d2.surname AS Driver_2,\n       count(DISTINCT r) AS Shared_Races,\n       count(CASE WHEN res1.positionOrder < res2.positionOrder THEN 1 END) AS Driver_1_Ahead,\n       count(CASE WHEN res2.positionOrder < res1.positionOrder THEN 1 END) AS Driver_2_Ahead,\n       sum(res1.points) AS Driver_1_Points,\n       sum(res2.points) AS Driver_2_Points,\n       count(CASE WHEN res1.positionOrder = 1 THEN 1 END) AS Driver_1_Wins,\n       count(CASE WHEN res2.positionOrder = 1 THEN 1 END) AS Driver_2_Wins,\n       count(CASE WHEN res1.positionOrder <= 3 THEN 1 END) AS Driver_1_Podiums,\n       count(CASE WHEN res2.positionOrder <= 3 THEN 1 END) AS Driver_2_Podiums\nORDER BY Shared_Races DESC\nLIMIT 10",
+  "params": {
+   "driver1Id": 1,
+   "driver2Id": 822,
+   "constructorId": null,
+   "year": null,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Constructor": "Mercedes",
+    "Driver_1": "Lewis Hamilton",
+    "Driver_2": "Valtteri Bottas",
+    "Shared_Races": 100,
+    "Driver_1_Ahead": 75,
+    "Driver_2_Ahead": 25,
+    "Driver_1_Points": 1916.5,
+    "Driver_2_Points": 1316.0,
+    "Driver_1_Wins": 50,
+    "Driver_2_Wins": 10,
+    "Driver_1_Podiums": 78,
+    "Driver_2_Podiums": 58
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-15",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "head_to_head",
+  "in_sheet": true,
+  "question": "How did Charles Leclerc and Carlos Sainz compare in shared races at Ferrari?",
+  "entities": {
+   "driver1": "Charles Leclerc",
+   "driver2": "Carlos Sainz",
+   "constructor": "Ferrari"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "teammate_race_head_to_head",
+  "cypher": "MATCH (d1:Driver {driverId: $driver1Id})<-[:BY_DRIVER]-(res1:Result)-[:FOR_RACE]->(r:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(d2:Driver {driverId: $driver2Id}),\n      (res1)-[:FOR_CONSTRUCTOR]->(c:Constructor)<-[:FOR_CONSTRUCTOR]-(res2)\nWHERE ($constructorId IS NULL OR c.constructorId = $constructorId)\n  AND ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\nRETURN c.constructor_name AS Constructor,\n       d1.forename + ' ' + d1.surname AS Driver_1,\n       d2.forename + ' ' + d2.surname AS Driver_2,\n       count(DISTINCT r) AS Shared_Races,\n       count(CASE WHEN res1.positionOrder < res2.positionOrder THEN 1 END) AS Driver_1_Ahead,\n       count(CASE WHEN res2.positionOrder < res1.positionOrder THEN 1 END) AS Driver_2_Ahead,\n       sum(res1.points) AS Driver_1_Points,\n       sum(res2.points) AS Driver_2_Points,\n       count(CASE WHEN res1.positionOrder = 1 THEN 1 END) AS Driver_1_Wins,\n       count(CASE WHEN res2.positionOrder = 1 THEN 1 END) AS Driver_2_Wins,\n       count(CASE WHEN res1.positionOrder <= 3 THEN 1 END) AS Driver_1_Podiums,\n       count(CASE WHEN res2.positionOrder <= 3 THEN 1 END) AS Driver_2_Podiums\nORDER BY Shared_Races DESC\nLIMIT 10",
+  "params": {
+   "driver1Id": 844,
+   "driver2Id": 832,
+   "constructorId": 6,
+   "year": null,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Constructor": "Ferrari",
+    "Driver_1": "Charles Leclerc",
+    "Driver_2": "Carlos Sainz",
+    "Shared_Races": 89,
+    "Driver_1_Ahead": 53,
+    "Driver_2_Ahead": 36,
+    "Driver_1_Points": 946.0,
+    "Driver_2_Points": 831.5,
+    "Driver_1_Wins": 6,
+    "Driver_2_Wins": 4,
+    "Driver_1_Podiums": 30,
+    "Driver_2_Podiums": 25
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-16",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "head_to_head",
+  "in_sheet": true,
+  "question": "Between Max Verstappen and Sergio Pérez at Red Bull, how many times did each finish ahead?",
+  "entities": {
+   "driver1": "Max Verstappen",
+   "driver2": "Sergio Pérez",
+   "constructor": "Red Bull"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "teammate_race_head_to_head",
+  "cypher": "MATCH (d1:Driver {driverId: $driver1Id})<-[:BY_DRIVER]-(res1:Result)-[:FOR_RACE]->(r:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(d2:Driver {driverId: $driver2Id}),\n      (res1)-[:FOR_CONSTRUCTOR]->(c:Constructor)<-[:FOR_CONSTRUCTOR]-(res2)\nWHERE ($constructorId IS NULL OR c.constructorId = $constructorId)\n  AND ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\nRETURN c.constructor_name AS Constructor,\n       d1.forename + ' ' + d1.surname AS Driver_1,\n       d2.forename + ' ' + d2.surname AS Driver_2,\n       count(DISTINCT r) AS Shared_Races,\n       count(CASE WHEN res1.positionOrder < res2.positionOrder THEN 1 END) AS Driver_1_Ahead,\n       count(CASE WHEN res2.positionOrder < res1.positionOrder THEN 1 END) AS Driver_2_Ahead,\n       sum(res1.points) AS Driver_1_Points,\n       sum(res2.points) AS Driver_2_Points,\n       count(CASE WHEN res1.positionOrder = 1 THEN 1 END) AS Driver_1_Wins,\n       count(CASE WHEN res2.positionOrder = 1 THEN 1 END) AS Driver_2_Wins,\n       count(CASE WHEN res1.positionOrder <= 3 THEN 1 END) AS Driver_1_Podiums,\n       count(CASE WHEN res2.positionOrder <= 3 THEN 1 END) AS Driver_2_Podiums\nORDER BY Shared_Races DESC\nLIMIT 10",
+  "params": {
+   "driver1Id": 830,
+   "driver2Id": 815,
+   "constructorId": 9,
+   "year": null,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Constructor": "Red Bull",
+    "Driver_1": "Max Verstappen",
+    "Driver_2": "Sergio Pérez",
+    "Shared_Races": 90,
+    "Driver_1_Ahead": 79,
+    "Driver_2_Ahead": 11,
+    "Driver_1_Points": 1750.5,
+    "Driver_2_Points": 879.0,
+    "Driver_1_Wins": 53,
+    "Driver_2_Wins": 5,
+    "Driver_1_Podiums": 70,
+    "Driver_2_Podiums": 29
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-17",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "race_facts",
+  "in_sheet": true,
+  "question": "Who won the 2019 German Grand Prix and who joined them on the podium?",
+  "entities": {
+   "year": 2019,
+   "race_name": "German Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "race_podium_and_results",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE res.positionOrder <= coalesce($top_n, 3)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       cir.circuit_loc AS Location,\n       cir.circuit_country AS Country,\n       res.positionOrder AS Position,\n       d.forename + ' ' + d.surname AS Driver,\n       c.constructor_name AS Constructor,\n       res.grid AS Grid,\n       res.points AS Points,\n       coalesce(res.time, st.status) AS Time_Or_Status\nORDER BY Position ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1020,
+   "top_n": 3
+  },
+  "rows": [
+   {
+    "Season": 2019,
+    "Grand_Prix": "German Grand Prix",
+    "Circuit": "Hockenheimring",
+    "Location": "Hockenheim",
+    "Country": "Germany",
+    "Position": 1,
+    "Driver": "Max Verstappen",
+    "Constructor": "Red Bull",
+    "Grid": 2,
+    "Points": 26.0,
+    "Time_Or_Status": "1:44:31.275"
+   },
+   {
+    "Season": 2019,
+    "Grand_Prix": "German Grand Prix",
+    "Circuit": "Hockenheimring",
+    "Location": "Hockenheim",
+    "Country": "Germany",
+    "Position": 2,
+    "Driver": "Sebastian Vettel",
+    "Constructor": "Ferrari",
+    "Grid": 20,
+    "Points": 18.0,
+    "Time_Or_Status": "+7.333"
+   },
+   {
+    "Season": 2019,
+    "Grand_Prix": "German Grand Prix",
+    "Circuit": "Hockenheimring",
+    "Location": "Hockenheim",
+    "Country": "Germany",
+    "Position": 3,
+    "Driver": "Daniil Kvyat",
+    "Constructor": "Toro Rosso",
+    "Grid": 14,
+    "Points": 15.0,
+    "Time_Or_Status": "+8.305"
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-18",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "race_facts",
+  "in_sheet": true,
+  "question": "Who finished on the podium at the 2021 Italian Grand Prix?",
+  "entities": {
+   "year": 2021,
+   "race_name": "Italian Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "race_podium_and_results",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE res.positionOrder <= coalesce($top_n, 3)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       cir.circuit_loc AS Location,\n       cir.circuit_country AS Country,\n       res.positionOrder AS Position,\n       d.forename + ' ' + d.surname AS Driver,\n       c.constructor_name AS Constructor,\n       res.grid AS Grid,\n       res.points AS Points,\n       coalesce(res.time, st.status) AS Time_Or_Status\nORDER BY Position ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1065,
+   "top_n": 3
+  },
+  "rows": [
+   {
+    "Season": 2021,
+    "Grand_Prix": "Italian Grand Prix",
+    "Circuit": "Autodromo Nazionale di Monza",
+    "Location": "Monza",
+    "Country": "Italy",
+    "Position": 1,
+    "Driver": "Daniel Ricciardo",
+    "Constructor": "McLaren",
+    "Grid": 2,
+    "Points": 26.0,
+    "Time_Or_Status": "1:21:54.365"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "Italian Grand Prix",
+    "Circuit": "Autodromo Nazionale di Monza",
+    "Location": "Monza",
+    "Country": "Italy",
+    "Position": 2,
+    "Driver": "Lando Norris",
+    "Constructor": "McLaren",
+    "Grid": 3,
+    "Points": 18.0,
+    "Time_Or_Status": "+1.747"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "Italian Grand Prix",
+    "Circuit": "Autodromo Nazionale di Monza",
+    "Location": "Monza",
+    "Country": "Italy",
+    "Position": 3,
+    "Driver": "Valtteri Bottas",
+    "Constructor": "Mercedes",
+    "Grid": 19,
+    "Points": 15.0,
+    "Time_Or_Status": "+4.921"
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-19",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "race_facts",
+  "in_sheet": true,
+  "question": "What were the top 3 finishers at the 2023 Monaco Grand Prix?",
+  "entities": {
+   "year": 2023,
+   "race_name": "Monaco Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "race_podium_and_results",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE res.positionOrder <= coalesce($top_n, 3)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       cir.circuit_loc AS Location,\n       cir.circuit_country AS Country,\n       res.positionOrder AS Position,\n       d.forename + ' ' + d.surname AS Driver,\n       c.constructor_name AS Constructor,\n       res.grid AS Grid,\n       res.points AS Points,\n       coalesce(res.time, st.status) AS Time_Or_Status\nORDER BY Position ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1104,
+   "top_n": 3
+  },
+  "rows": [
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Location": "Monte-Carlo",
+    "Country": "Monaco",
+    "Position": 1,
+    "Driver": "Max Verstappen",
+    "Constructor": "Red Bull",
+    "Grid": 1,
+    "Points": 25.0,
+    "Time_Or_Status": "1:48:51.980"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Location": "Monte-Carlo",
+    "Country": "Monaco",
+    "Position": 2,
+    "Driver": "Fernando Alonso",
+    "Constructor": "Aston Martin",
+    "Grid": 2,
+    "Points": 18.0,
+    "Time_Or_Status": "+27.921"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Location": "Monte-Carlo",
+    "Country": "Monaco",
+    "Position": 3,
+    "Driver": "Esteban Ocon",
+    "Constructor": "Alpine F1 Team",
+    "Grid": 3,
+    "Points": 15.0,
+    "Time_Or_Status": "+36.990"
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-20",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "race_facts",
+  "in_sheet": true,
+  "question": "Who won the race at Silverstone in 2024?",
+  "entities": {
+   "year": 2024,
+   "circuit": "Silverstone"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "race_podium_and_results",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE res.positionOrder <= coalesce($top_n, 3)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       cir.circuit_loc AS Location,\n       cir.circuit_country AS Country,\n       res.positionOrder AS Position,\n       d.forename + ' ' + d.surname AS Driver,\n       c.constructor_name AS Constructor,\n       res.grid AS Grid,\n       res.points AS Points,\n       coalesce(res.time, st.status) AS Time_Or_Status\nORDER BY Position ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1132,
+   "top_n": 3
+  },
+  "rows": [
+   {
+    "Season": 2024,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Location": "Silverstone",
+    "Country": "UK",
+    "Position": 1,
+    "Driver": "Lewis Hamilton",
+    "Constructor": "Mercedes",
+    "Grid": 2,
+    "Points": 25.0,
+    "Time_Or_Status": "1:22:27.059"
+   },
+   {
+    "Season": 2024,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Location": "Silverstone",
+    "Country": "UK",
+    "Position": 2,
+    "Driver": "Max Verstappen",
+    "Constructor": "Red Bull",
+    "Grid": 4,
+    "Points": 18.0,
+    "Time_Or_Status": "+1.465"
+   },
+   {
+    "Season": 2024,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Location": "Silverstone",
+    "Country": "UK",
+    "Position": 3,
+    "Driver": "Lando Norris",
+    "Constructor": "McLaren",
+    "Grid": 3,
+    "Points": 15.0,
+    "Time_Or_Status": "+7.547"
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-25",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "qualifying_grid",
+  "in_sheet": true,
+  "question": "Who took pole position at the 2023 Monaco Grand Prix and what was their Q3 time?",
+  "entities": {
+   "year": 2023,
+   "race_name": "Monaco Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "qualifying_race_results",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(q:Qualifying)-[:FOR_RACE]->(r)\nWHERE ($driverId IS NULL OR d.driverId = $driverId)\nWITH r, cir, d, c, res, q,\n     coalesce(q.position, CASE WHEN res.grid > 0 THEN res.grid ELSE 99 END) AS Order_Key\nWHERE $driverId IS NOT NULL OR Order_Key <= coalesce($top_n, 10)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       d.forename + ' ' + d.surname AS Driver,\n       c.constructor_name AS Constructor,\n       q.position AS Qualifying_Position,\n       res.grid AS Grid_Position,\n       res.positionOrder AS Finish_Position,\n       q.q1 AS Q1_Time,\n       q.q2 AS Q2_Time,\n       q.q3 AS Q3_Time\nORDER BY Order_Key ASC, res.positionOrder ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1104,
+   "driverId": null,
+   "top_n": 10
+  },
+  "rows": [
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Max Verstappen",
+    "Constructor": "Red Bull",
+    "Qualifying_Position": 1,
+    "Grid_Position": 1,
+    "Finish_Position": 1,
+    "Q1_Time": "1:12.386",
+    "Q2_Time": "1:11.908",
+    "Q3_Time": "1:11.365"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Fernando Alonso",
+    "Constructor": "Aston Martin",
+    "Qualifying_Position": 2,
+    "Grid_Position": 2,
+    "Finish_Position": 2,
+    "Q1_Time": "1:12.886",
+    "Q2_Time": "1:12.107",
+    "Q3_Time": "1:11.449"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Charles Leclerc",
+    "Constructor": "Ferrari",
+    "Qualifying_Position": 3,
+    "Grid_Position": 6,
+    "Finish_Position": 6,
+    "Q1_Time": "1:12.912",
+    "Q2_Time": "1:12.103",
+    "Q3_Time": "1:11.471"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Esteban Ocon",
+    "Constructor": "Alpine F1 Team",
+    "Qualifying_Position": 4,
+    "Grid_Position": 3,
+    "Finish_Position": 3,
+    "Q1_Time": "1:12.967",
+    "Q2_Time": "1:12.248",
+    "Q3_Time": "1:11.553"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Carlos Sainz",
+    "Constructor": "Ferrari",
+    "Qualifying_Position": 5,
+    "Grid_Position": 4,
+    "Finish_Position": 8,
+    "Q1_Time": "1:12.717",
+    "Q2_Time": "1:12.210",
+    "Q3_Time": "1:11.630"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Lewis Hamilton",
+    "Constructor": "Mercedes",
+    "Qualifying_Position": 6,
+    "Grid_Position": 5,
+    "Finish_Position": 4,
+    "Q1_Time": "1:12.872",
+    "Q2_Time": "1:12.156",
+    "Q3_Time": "1:11.725"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Pierre Gasly",
+    "Constructor": "Alpine F1 Team",
+    "Qualifying_Position": 7,
+    "Grid_Position": 7,
+    "Finish_Position": 7,
+    "Q1_Time": "1:13.033",
+    "Q2_Time": "1:12.169",
+    "Q3_Time": "1:11.933"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "George Russell",
+    "Constructor": "Mercedes",
+    "Qualifying_Position": 8,
+    "Grid_Position": 8,
+    "Finish_Position": 5,
+    "Q1_Time": "1:12.769",
+    "Q2_Time": "1:12.151",
+    "Q3_Time": "1:11.964"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Yuki Tsunoda",
+    "Constructor": "AlphaTauri",
+    "Qualifying_Position": 9,
+    "Grid_Position": 9,
+    "Finish_Position": 15,
+    "Q1_Time": "1:12.642",
+    "Q2_Time": "1:12.249",
+    "Q3_Time": "1:12.082"
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Monaco Grand Prix",
+    "Circuit": "Circuit de Monaco",
+    "Driver": "Lando Norris",
+    "Constructor": "McLaren",
+    "Qualifying_Position": 10,
+    "Grid_Position": 10,
+    "Finish_Position": 9,
+    "Q1_Time": "1:12.877",
+    "Q2_Time": "1:12.377",
+    "Q3_Time": "1:12.254"
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-26",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "qualifying_grid",
+  "in_sheet": true,
+  "question": "How many pole positions and Q3 appearances did Charles Leclerc get in 2022?",
+  "entities": {
+   "driver": "Charles Leclerc",
+   "year": 2022
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_qualifying_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(q:Qualifying)-[:FOR_RACE]->(r)\nWITH d,\n     count(DISTINCT r) AS Races_Entered,\n     count(CASE WHEN res.grid = 1 THEN 1 END) AS Grid_Poles,\n     count(CASE WHEN res.grid IN [1, 2] THEN 1 END) AS Front_Row_Starts,\n     count(q) AS Qualifying_Sessions,\n     count(CASE WHEN q.position = 1 THEN 1 END) AS Qualifying_Poles,\n     count(CASE WHEN q.position <= 2 THEN 1 END) AS Front_Row_Qualifying,\n     count(CASE WHEN q.q3 IS NOT NULL THEN 1 END) AS Q3_Appearances,\n     round(avg(q.position), 2) AS Avg_Qualifying_Position\nRETURN d.forename + ' ' + d.surname AS Driver,\n       Races_Entered,\n       Grid_Poles,\n       Front_Row_Starts,\n       Qualifying_Sessions,\n       Qualifying_Poles,\n       Front_Row_Qualifying,\n       Q3_Appearances,\n       Avg_Qualifying_Position\nLIMIT 10",
+  "params": {
+   "driverId": 844,
+   "year": 2022,
+   "start_year": null,
+   "end_year": null,
+   "circuitId": null
+  },
+  "rows": [
+   {
+    "Driver": "Charles Leclerc",
+    "Races_Entered": 22,
+    "Grid_Poles": 9,
+    "Front_Row_Starts": 14,
+    "Qualifying_Sessions": 22,
+    "Qualifying_Poles": 9,
+    "Front_Row_Qualifying": 15,
+    "Q3_Appearances": 20,
+    "Avg_Qualifying_Position": 3.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-27",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "qualifying_grid",
+  "in_sheet": true,
+  "question": "How many pole positions and front-row qualifying starts did Max Verstappen achieve in 2023?",
+  "entities": {
+   "driver": "Max Verstappen",
+   "year": 2023
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_qualifying_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(q:Qualifying)-[:FOR_RACE]->(r)\nWITH d,\n     count(DISTINCT r) AS Races_Entered,\n     count(CASE WHEN res.grid = 1 THEN 1 END) AS Grid_Poles,\n     count(CASE WHEN res.grid IN [1, 2] THEN 1 END) AS Front_Row_Starts,\n     count(q) AS Qualifying_Sessions,\n     count(CASE WHEN q.position = 1 THEN 1 END) AS Qualifying_Poles,\n     count(CASE WHEN q.position <= 2 THEN 1 END) AS Front_Row_Qualifying,\n     count(CASE WHEN q.q3 IS NOT NULL THEN 1 END) AS Q3_Appearances,\n     round(avg(q.position), 2) AS Avg_Qualifying_Position\nRETURN d.forename + ' ' + d.surname AS Driver,\n       Races_Entered,\n       Grid_Poles,\n       Front_Row_Starts,\n       Qualifying_Sessions,\n       Qualifying_Poles,\n       Front_Row_Qualifying,\n       Q3_Appearances,\n       Avg_Qualifying_Position\nLIMIT 10",
+  "params": {
+   "driverId": 830,
+   "year": 2023,
+   "start_year": null,
+   "end_year": null,
+   "circuitId": null
+  },
+  "rows": [
+   {
+    "Driver": "Max Verstappen",
+    "Races_Entered": 22,
+    "Grid_Poles": 12,
+    "Front_Row_Starts": 16,
+    "Qualifying_Sessions": 22,
+    "Qualifying_Poles": 13,
+    "Front_Row_Qualifying": 16,
+    "Q3_Appearances": 19,
+    "Avg_Qualifying_Position": 3.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-28",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "qualifying_grid",
+  "in_sheet": true,
+  "question": "What was the top 5 qualifying classification at the 2021 British Grand Prix?",
+  "entities": {
+   "year": 2021,
+   "race_name": "British Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "qualifying_race_results",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(q:Qualifying)-[:FOR_RACE]->(r)\nWHERE ($driverId IS NULL OR d.driverId = $driverId)\nWITH r, cir, d, c, res, q,\n     coalesce(q.position, CASE WHEN res.grid > 0 THEN res.grid ELSE 99 END) AS Order_Key\nWHERE $driverId IS NOT NULL OR Order_Key <= coalesce($top_n, 10)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       d.forename + ' ' + d.surname AS Driver,\n       c.constructor_name AS Constructor,\n       q.position AS Qualifying_Position,\n       res.grid AS Grid_Position,\n       res.positionOrder AS Finish_Position,\n       q.q1 AS Q1_Time,\n       q.q2 AS Q2_Time,\n       q.q3 AS Q3_Time\nORDER BY Order_Key ASC, res.positionOrder ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1061,
+   "driverId": null,
+   "top_n": 10
+  },
+  "rows": [
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Lewis Hamilton",
+    "Constructor": "Mercedes",
+    "Qualifying_Position": 1,
+    "Grid_Position": 2,
+    "Finish_Position": 1,
+    "Q1_Time": "1:26.786",
+    "Q2_Time": "1:26.023",
+    "Q3_Time": "1:26.134"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Max Verstappen",
+    "Constructor": "Red Bull",
+    "Qualifying_Position": 2,
+    "Grid_Position": 1,
+    "Finish_Position": 20,
+    "Q1_Time": "1:26.751",
+    "Q2_Time": "1:26.315",
+    "Q3_Time": "1:26.209"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Valtteri Bottas",
+    "Constructor": "Mercedes",
+    "Qualifying_Position": 3,
+    "Grid_Position": 3,
+    "Finish_Position": 3,
+    "Q1_Time": "1:27.487",
+    "Q2_Time": "1:26.764",
+    "Q3_Time": "1:26.328"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Charles Leclerc",
+    "Constructor": "Ferrari",
+    "Qualifying_Position": 4,
+    "Grid_Position": 4,
+    "Finish_Position": 2,
+    "Q1_Time": "1:27.051",
+    "Q2_Time": "1:26.919",
+    "Q3_Time": "1:26.828"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Sergio Pérez",
+    "Constructor": "Red Bull",
+    "Qualifying_Position": 5,
+    "Grid_Position": 0,
+    "Finish_Position": 16,
+    "Q1_Time": "1:27.121",
+    "Q2_Time": "1:27.073",
+    "Q3_Time": "1:26.844"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Lando Norris",
+    "Constructor": "McLaren",
+    "Qualifying_Position": 6,
+    "Grid_Position": 5,
+    "Finish_Position": 4,
+    "Q1_Time": "1:27.444",
+    "Q2_Time": "1:27.220",
+    "Q3_Time": "1:26.897"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Daniel Ricciardo",
+    "Constructor": "McLaren",
+    "Qualifying_Position": 7,
+    "Grid_Position": 6,
+    "Finish_Position": 5,
+    "Q1_Time": "1:27.323",
+    "Q2_Time": "1:27.125",
+    "Q3_Time": "1:26.899"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "George Russell",
+    "Constructor": "Williams",
+    "Qualifying_Position": 8,
+    "Grid_Position": 12,
+    "Finish_Position": 12,
+    "Q1_Time": "1:27.671",
+    "Q2_Time": "1:27.080",
+    "Q3_Time": "1:26.971"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Carlos Sainz",
+    "Constructor": "Ferrari",
+    "Qualifying_Position": 9,
+    "Grid_Position": 10,
+    "Finish_Position": 6,
+    "Q1_Time": "1:27.337",
+    "Q2_Time": "1:26.848",
+    "Q3_Time": "1:27.007"
+   },
+   {
+    "Season": 2021,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Sebastian Vettel",
+    "Constructor": "Aston Martin",
+    "Qualifying_Position": 10,
+    "Grid_Position": 8,
+    "Finish_Position": 19,
+    "Q1_Time": "1:27.493",
+    "Q2_Time": "1:27.103",
+    "Q3_Time": "1:27.179"
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-33",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "pit_stops",
+  "in_sheet": true,
+  "question": "What was the fastest pit stop at the 2023 Qatar Grand Prix?",
+  "entities": {
+   "year": 2023,
+   "race_name": "Qatar Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "race_fastest_pit_stops",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(p:PitStop)-[:FOR_RACE]->(r)\nWHERE ($driverId IS NULL OR d.driverId = $driverId)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       d.forename + ' ' + d.surname AS Driver,\n       p.stop AS Stop_Number,\n       p.lap AS Lap,\n       p.duration AS Duration_Text,\n       p.milliseconds AS Duration_ms,\n       round(toFloat(p.milliseconds) / 1000.0, 3) AS Duration_Seconds\nORDER BY p.milliseconds ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1115,
+   "driverId": null
+  },
+  "rows": [
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Oscar Piastri",
+    "Stop_Number": 3,
+    "Lap": 43,
+    "Duration_Text": "27.489",
+    "Duration_ms": 27489,
+    "Duration_Seconds": 27.489
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Charles Leclerc",
+    "Stop_Number": 3,
+    "Lap": 43,
+    "Duration_Text": "27.513",
+    "Duration_ms": 27513,
+    "Duration_Seconds": 27.513
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Yuki Tsunoda",
+    "Stop_Number": 2,
+    "Lap": 22,
+    "Duration_Text": "27.596",
+    "Duration_ms": 27596,
+    "Duration_Seconds": 27.596
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Lando Norris",
+    "Stop_Number": 2,
+    "Lap": 27,
+    "Duration_Text": "27.611",
+    "Duration_ms": 27611,
+    "Duration_Seconds": 27.611
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Lando Norris",
+    "Stop_Number": 3,
+    "Lap": 44,
+    "Duration_Text": "27.677",
+    "Duration_ms": 27677,
+    "Duration_Seconds": 27.677
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Yuki Tsunoda",
+    "Stop_Number": 1,
+    "Lap": 9,
+    "Duration_Text": "27.781",
+    "Duration_ms": 27781,
+    "Duration_Seconds": 27.781
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Sergio Pérez",
+    "Stop_Number": 1,
+    "Lap": 17,
+    "Duration_Text": "27.808",
+    "Duration_ms": 27808,
+    "Duration_Seconds": 27.808
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Yuki Tsunoda",
+    "Stop_Number": 3,
+    "Lap": 40,
+    "Duration_Text": "27.809",
+    "Duration_ms": 27809,
+    "Duration_Seconds": 27.809
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Oscar Piastri",
+    "Stop_Number": 2,
+    "Lap": 25,
+    "Duration_Text": "27.868",
+    "Duration_ms": 27868,
+    "Duration_Seconds": 27.868
+   },
+   {
+    "Season": 2023,
+    "Grand_Prix": "Qatar Grand Prix",
+    "Circuit": "Losail International Circuit",
+    "Driver": "Charles Leclerc",
+    "Stop_Number": 2,
+    "Lap": 25,
+    "Duration_Text": "27.873",
+    "Duration_ms": 27873,
+    "Duration_Seconds": 27.873
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-34",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "pit_stops",
+  "in_sheet": true,
+  "question": "Who had the fastest pit stop at the 2022 British Grand Prix?",
+  "entities": {
+   "year": 2022,
+   "race_name": "British Grand Prix"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "race_fastest_pit_stops",
+  "cypher": "MATCH (r:Race {raceId: $raceId})-[:AT_CIRCUIT]->(cir:Circuit),\n      (d:Driver)<-[:BY_DRIVER]-(p:PitStop)-[:FOR_RACE]->(r)\nWHERE ($driverId IS NULL OR d.driverId = $driverId)\nRETURN r.year AS Season,\n       r.name AS Grand_Prix,\n       cir.circuit_name AS Circuit,\n       d.forename + ' ' + d.surname AS Driver,\n       p.stop AS Stop_Number,\n       p.lap AS Lap,\n       p.duration AS Duration_Text,\n       p.milliseconds AS Duration_ms,\n       round(toFloat(p.milliseconds) / 1000.0, 3) AS Duration_Seconds\nORDER BY p.milliseconds ASC\nLIMIT 10",
+  "params": {
+   "raceId": 1083,
+   "driverId": null
+  },
+  "rows": [
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Sergio Pérez",
+    "Stop_Number": 3,
+    "Lap": 39,
+    "Duration_Text": "28.155",
+    "Duration_ms": 28155,
+    "Duration_Seconds": 28.155
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Carlos Sainz",
+    "Stop_Number": 3,
+    "Lap": 39,
+    "Duration_Text": "28.435",
+    "Duration_ms": 28435,
+    "Duration_Seconds": 28.435
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Nicholas Latifi",
+    "Stop_Number": 3,
+    "Lap": 39,
+    "Duration_Text": "28.438",
+    "Duration_ms": 28438,
+    "Duration_Seconds": 28.438
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Sebastian Vettel",
+    "Stop_Number": 3,
+    "Lap": 39,
+    "Duration_Text": "28.540",
+    "Duration_ms": 28540,
+    "Duration_Seconds": 28.54
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Carlos Sainz",
+    "Stop_Number": 2,
+    "Lap": 20,
+    "Duration_Text": "28.574",
+    "Duration_ms": 28574,
+    "Duration_Seconds": 28.574
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Lance Stroll",
+    "Stop_Number": 2,
+    "Lap": 15,
+    "Duration_Text": "28.632",
+    "Duration_ms": 28632,
+    "Duration_Seconds": 28.632
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Lando Norris",
+    "Stop_Number": 3,
+    "Lap": 40,
+    "Duration_Text": "28.659",
+    "Duration_ms": 28659,
+    "Duration_Seconds": 28.659
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Max Verstappen",
+    "Stop_Number": 4,
+    "Lap": 39,
+    "Duration_Text": "28.709",
+    "Duration_ms": 28709,
+    "Duration_Seconds": 28.709
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Fernando Alonso",
+    "Stop_Number": 2,
+    "Lap": 33,
+    "Duration_Text": "28.733",
+    "Duration_ms": 28733,
+    "Duration_Seconds": 28.733
+   },
+   {
+    "Season": 2022,
+    "Grand_Prix": "British Grand Prix",
+    "Circuit": "Silverstone Circuit",
+    "Driver": "Charles Leclerc",
+    "Stop_Number": 2,
+    "Lap": 25,
+    "Duration_Text": "28.805",
+    "Duration_ms": 28805,
+    "Duration_Seconds": 28.805
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-35",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "pit_stops",
+  "in_sheet": true,
+  "question": "What was Max Verstappen's fastest pit stop duration and total pit stops in 2023?",
+  "entities": {
+   "driver": "Max Verstappen",
+   "year": 2023
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_season_pit_stop_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(p:PitStop)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\nWITH d,\n     count(p) AS Total_Pit_Stops,\n     count(DISTINCT r) AS Races_With_Pit_Stops,\n     min(p.milliseconds) AS Fastest_Stop_ms,\n     max(p.milliseconds) AS Longest_Stop_ms,\n     avg(p.milliseconds) AS Avg_Stop_ms\nRETURN d.forename + ' ' + d.surname AS Driver,\n       Total_Pit_Stops,\n       Races_With_Pit_Stops,\n       round(toFloat(Total_Pit_Stops) / Races_With_Pit_Stops, 2) AS Avg_Stops_Per_Race,\n       round(toFloat(Fastest_Stop_ms) / 1000.0, 3) AS Fastest_Stop_Seconds,\n       round(toFloat(Longest_Stop_ms) / 1000.0, 3) AS Longest_Stop_Seconds,\n       round(toFloat(Avg_Stop_ms) / 1000.0, 3) AS Avg_Stop_Seconds\nLIMIT 10",
+  "params": {
+   "driverId": 830,
+   "year": 2023,
+   "start_year": null,
+   "end_year": null,
+   "circuitId": null
+  },
+  "rows": [
+   {
+    "Driver": "Max Verstappen",
+    "Total_Pit_Stops": 48,
+    "Races_With_Pit_Stops": 22,
+    "Avg_Stops_Per_Race": 2.18,
+    "Fastest_Stop_Seconds": 16.369,
+    "Longest_Stop_Seconds": 2483.382,
+    "Avg_Stop_Seconds": 202.277
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-36",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "pit_stops",
+  "in_sheet": true,
+  "question": "What were Lando Norris's pit stop statistics in the 2024 season?",
+  "entities": {
+   "driver": "Lando Norris",
+   "year": 2024
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_season_pit_stop_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(p:PitStop)-[:FOR_RACE]->(r:Race)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\nWITH d,\n     count(p) AS Total_Pit_Stops,\n     count(DISTINCT r) AS Races_With_Pit_Stops,\n     min(p.milliseconds) AS Fastest_Stop_ms,\n     max(p.milliseconds) AS Longest_Stop_ms,\n     avg(p.milliseconds) AS Avg_Stop_ms\nRETURN d.forename + ' ' + d.surname AS Driver,\n       Total_Pit_Stops,\n       Races_With_Pit_Stops,\n       round(toFloat(Total_Pit_Stops) / Races_With_Pit_Stops, 2) AS Avg_Stops_Per_Race,\n       round(toFloat(Fastest_Stop_ms) / 1000.0, 3) AS Fastest_Stop_Seconds,\n       round(toFloat(Longest_Stop_ms) / 1000.0, 3) AS Longest_Stop_Seconds,\n       round(toFloat(Avg_Stop_ms) / 1000.0, 3) AS Avg_Stop_Seconds\nLIMIT 10",
+  "params": {
+   "driverId": 846,
+   "year": 2024,
+   "start_year": null,
+   "end_year": null,
+   "circuitId": null
+  },
+  "rows": [
+   {
+    "Driver": "Lando Norris",
+    "Total_Pit_Stops": 41,
+    "Races_With_Pit_Stops": 24,
+    "Avg_Stops_Per_Race": 1.71,
+    "Fastest_Stop_Seconds": 17.653,
+    "Longest_Stop_Seconds": 2365.538,
+    "Avg_Stop_Seconds": 152.75
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-37",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "season_history",
+  "in_sheet": true,
+  "question": "Which drivers changed teams between 2020 and 2021?",
+  "entities": {
+   "year1": 2020,
+   "year2": 2021
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_team_changes_between_seasons",
+  "cypher": "MATCH (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season)\nWHERE s.year IN [$year1, $year2]\nMATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, s.year AS yr, c, count(res) AS entries\nORDER BY entries DESC, c.constructorId ASC\nWITH d, yr, head(collect(c)) AS primaryCon\nWITH d,\n     head([x IN collect(CASE WHEN yr = $year1 THEN primaryCon END) WHERE x IS NOT NULL]) AS con1,\n     head([x IN collect(CASE WHEN yr = $year2 THEN primaryCon END) WHERE x IS NOT NULL]) AS con2\nWHERE con1 IS NOT NULL AND con2 IS NOT NULL AND con1.constructorId <> con2.constructorId\nWITH d.forename + ' ' + d.surname AS Driver,\n     con1.constructor_name AS Constructor_Season_1,\n     con2.constructor_name AS Constructor_Season_2\nORDER BY Driver ASC\nRETURN $year1 AS Season_1,\n       $year2 AS Season_2,\n       count(Driver) AS Drivers_Changed,\n       collect(Driver) AS Drivers,\n       collect(Driver + ' (' + Constructor_Season_1 + ' -> ' + Constructor_Season_2 + ')') AS Transfers\nLIMIT 1",
+  "params": {
+   "year1": 2020,
+   "year2": 2021
+  },
+  "rows": [
+   {
+    "Season_1": 2020,
+    "Season_2": 2021,
+    "Drivers_Changed": 6,
+    "Drivers": [
+     "Carlos Sainz",
+     "Daniel Ricciardo",
+     "Esteban Ocon",
+     "Lance Stroll",
+     "Sebastian Vettel",
+     "Sergio Pérez"
+    ],
+    "Transfers": [
+     "Carlos Sainz (McLaren -> Ferrari)",
+     "Daniel Ricciardo (Renault -> McLaren)",
+     "Esteban Ocon (Renault -> Alpine F1 Team)",
+     "Lance Stroll (Racing Point -> Aston Martin)",
+     "Sebastian Vettel (Ferrari -> Aston Martin)",
+     "Sergio Pérez (Racing Point -> Red Bull)"
+    ]
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-38",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "season_history",
+  "in_sheet": true,
+  "question": "Which drivers changed their primary constructor between 2022 and 2023?",
+  "entities": {
+   "year1": 2022,
+   "year2": 2023
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_team_changes_between_seasons",
+  "cypher": "MATCH (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season)\nWHERE s.year IN [$year1, $year2]\nMATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, s.year AS yr, c, count(res) AS entries\nORDER BY entries DESC, c.constructorId ASC\nWITH d, yr, head(collect(c)) AS primaryCon\nWITH d,\n     head([x IN collect(CASE WHEN yr = $year1 THEN primaryCon END) WHERE x IS NOT NULL]) AS con1,\n     head([x IN collect(CASE WHEN yr = $year2 THEN primaryCon END) WHERE x IS NOT NULL]) AS con2\nWHERE con1 IS NOT NULL AND con2 IS NOT NULL AND con1.constructorId <> con2.constructorId\nWITH d.forename + ' ' + d.surname AS Driver,\n     con1.constructor_name AS Constructor_Season_1,\n     con2.constructor_name AS Constructor_Season_2\nORDER BY Driver ASC\nRETURN $year1 AS Season_1,\n       $year2 AS Season_2,\n       count(Driver) AS Drivers_Changed,\n       collect(Driver) AS Drivers,\n       collect(Driver + ' (' + Constructor_Season_1 + ' -> ' + Constructor_Season_2 + ')') AS Transfers\nLIMIT 1",
+  "params": {
+   "year1": 2022,
+   "year2": 2023
+  },
+  "rows": [
+   {
+    "Season_1": 2022,
+    "Season_2": 2023,
+    "Drivers_Changed": 5,
+    "Drivers": [
+     "Daniel Ricciardo",
+     "Fernando Alonso",
+     "Nico Hülkenberg",
+     "Nyck de Vries",
+     "Pierre Gasly"
+    ],
+    "Transfers": [
+     "Daniel Ricciardo (McLaren -> AlphaTauri)",
+     "Fernando Alonso (Alpine F1 Team -> Aston Martin)",
+     "Nico Hülkenberg (Aston Martin -> Haas F1 Team)",
+     "Nyck de Vries (Williams -> AlphaTauri)",
+     "Pierre Gasly (AlphaTauri -> Alpine F1 Team)"
+    ]
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-39",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "season_history",
+  "in_sheet": true,
+  "question": "Who topped the points table in 2010 and how many drivers competed?",
+  "entities": {
+   "year": 2010
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "season_overview_and_leader",
+  "cypher": "MATCH (s:Season {year: $year})<-[:IN_SEASON]-(r:Race)<-[:FOR_RACE]-(res:Result)-[:BY_DRIVER]->(d:Driver),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH s.year AS Season,\n     count(DISTINCT r) AS Total_Races,\n     count(DISTINCT d) AS Total_Drivers,\n     count(DISTINCT c) AS Total_Constructors\nMATCH (s2:Season {year: Season})<-[:IN_SEASON]-(r2:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(leader:Driver)\nWITH Season, Total_Races, Total_Drivers, Total_Constructors,\n     leader.forename + ' ' + leader.surname AS Driver,\n     sum(res2.points) AS Points,\n     count(CASE WHEN res2.position = 1 THEN 1 END) AS Wins\nORDER BY Points DESC, Wins DESC, Driver ASC\nWITH Season, Total_Races, Total_Drivers, Total_Constructors,\n     head(collect(Driver)) AS Points_Leader,\n     head(collect(Points)) AS Leader_Points,\n     head(collect(Wins)) AS Leader_Wins,\n     collect(Driver + ' (' + toString(Points) + ' pts, ' + toString(Wins) + ' wins)')[0..5] AS Top_5_Standings\nRETURN Season,\n       Total_Races,\n       Total_Drivers,\n       Total_Constructors,\n       Points_Leader,\n       Leader_Points,\n       Leader_Wins,\n       Top_5_Standings\nLIMIT 1",
+  "params": {
+   "year": 2010
+  },
+  "rows": [
+   {
+    "Season": 2010,
+    "Total_Races": 19,
+    "Total_Drivers": 27,
+    "Total_Constructors": 12,
+    "Points_Leader": "Sebastian Vettel",
+    "Leader_Points": 256.0,
+    "Leader_Wins": 5,
+    "Top_5_Standings": [
+     "Sebastian Vettel (256.0 pts, 5 wins)",
+     "Fernando Alonso (252.0 pts, 5 wins)",
+     "Mark Webber (242.0 pts, 4 wins)",
+     "Lewis Hamilton (240.0 pts, 3 wins)",
+     "Jenson Button (214.0 pts, 2 wins)"
+    ]
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-40",
+  "kind": "qa",
+  "group": "core_40",
+  "intent": "season_history",
+  "in_sheet": true,
+  "question": "How many races, drivers, and constructors were in the 2024 Formula 1 season?",
+  "entities": {
+   "year": 2024
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "season_overview_and_leader",
+  "cypher": "MATCH (s:Season {year: $year})<-[:IN_SEASON]-(r:Race)<-[:FOR_RACE]-(res:Result)-[:BY_DRIVER]->(d:Driver),\n      (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH s.year AS Season,\n     count(DISTINCT r) AS Total_Races,\n     count(DISTINCT d) AS Total_Drivers,\n     count(DISTINCT c) AS Total_Constructors\nMATCH (s2:Season {year: Season})<-[:IN_SEASON]-(r2:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(leader:Driver)\nWITH Season, Total_Races, Total_Drivers, Total_Constructors,\n     leader.forename + ' ' + leader.surname AS Driver,\n     sum(res2.points) AS Points,\n     count(CASE WHEN res2.position = 1 THEN 1 END) AS Wins\nORDER BY Points DESC, Wins DESC, Driver ASC\nWITH Season, Total_Races, Total_Drivers, Total_Constructors,\n     head(collect(Driver)) AS Points_Leader,\n     head(collect(Points)) AS Leader_Points,\n     head(collect(Wins)) AS Leader_Wins,\n     collect(Driver + ' (' + toString(Points) + ' pts, ' + toString(Wins) + ' wins)')[0..5] AS Top_5_Standings\nRETURN Season,\n       Total_Races,\n       Total_Drivers,\n       Total_Constructors,\n       Points_Leader,\n       Leader_Points,\n       Leader_Wins,\n       Top_5_Standings\nLIMIT 1",
+  "params": {
+   "year": 2024
+  },
+  "rows": [
+   {
+    "Season": 2024,
+    "Total_Races": 24,
+    "Total_Drivers": 24,
+    "Total_Constructors": 10,
+    "Points_Leader": "Max Verstappen",
+    "Leader_Points": 399.0,
+    "Leader_Wins": 9,
+    "Top_5_Standings": [
+     "Max Verstappen (399.0 pts, 9 wins)",
+     "Lando Norris (344.0 pts, 4 wins)",
+     "Charles Leclerc (327.0 pts, 3 wins)",
+     "Oscar Piastri (265.0 pts, 2 wins)",
+     "Carlos Sainz (262.0 pts, 2 wins)"
+    ]
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-41",
+  "kind": "qa",
+  "group": "core_extra_profile",
+  "intent": "driver_profile",
+  "in_sheet": true,
+  "question": "What country does Oscar Piastri represent?",
+  "entities": {
+   "driver": "Oscar Piastri"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_profile_and_career_summary",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)\nOPTIONAL MATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, res, r, c\nORDER BY r.date ASC, r.round ASC\nWITH d,\n     collect(DISTINCT c.constructor_name) AS Teams_Driven_For,\n     min(r.year) AS Debut_Season,\n     max(r.year) AS Latest_Season,\n     count(DISTINCT r.year) AS Seasons_Competed,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.year) + ' ' + r.name END)) AS First_Grand_Prix,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.date) END)) AS First_Race_Date,\n     count(res) AS Total_Entries,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Career_Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Career_Podiums,\n     sum(res.points) AS Career_Points\nRETURN d.forename + ' ' + d.surname AS Driver,\n       d.nationality AS Nationality,\n       toString(d.dob) AS Date_Of_Birth,\n       d.number AS Car_Number,\n       d.code AS Code,\n       d.driverRef AS Driver_Ref,\n       Teams_Driven_For,\n       Debut_Season,\n       Latest_Season,\n       Seasons_Competed,\n       First_Grand_Prix,\n       First_Race_Date,\n       Total_Entries,\n       Career_Wins,\n       Career_Podiums,\n       Career_Points\nLIMIT 1",
+  "params": {
+   "driverId": 857
+  },
+  "rows": [
+   {
+    "Driver": "Oscar Piastri",
+    "Nationality": "Australian",
+    "Date_Of_Birth": "2001-04-06",
+    "Car_Number": 81,
+    "Code": "PIA",
+    "Driver_Ref": "piastri",
+    "Teams_Driven_For": [
+     "McLaren"
+    ],
+    "Debut_Season": 2023,
+    "Latest_Season": 2024,
+    "Seasons_Competed": 2,
+    "First_Grand_Prix": "2023 Bahrain Grand Prix",
+    "First_Race_Date": "2023-03-05",
+    "Total_Entries": 46,
+    "Career_Wins": 2,
+    "Career_Podiums": 10,
+    "Career_Points": 347.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-42",
+  "kind": "qa",
+  "group": "core_extra_profile",
+  "intent": "driver_profile",
+  "in_sheet": true,
+  "question": "What is Fernando Alonso's date of birth?",
+  "entities": {
+   "driver": "Fernando Alonso"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_profile_and_career_summary",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)\nOPTIONAL MATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, res, r, c\nORDER BY r.date ASC, r.round ASC\nWITH d,\n     collect(DISTINCT c.constructor_name) AS Teams_Driven_For,\n     min(r.year) AS Debut_Season,\n     max(r.year) AS Latest_Season,\n     count(DISTINCT r.year) AS Seasons_Competed,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.year) + ' ' + r.name END)) AS First_Grand_Prix,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.date) END)) AS First_Race_Date,\n     count(res) AS Total_Entries,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Career_Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Career_Podiums,\n     sum(res.points) AS Career_Points\nRETURN d.forename + ' ' + d.surname AS Driver,\n       d.nationality AS Nationality,\n       toString(d.dob) AS Date_Of_Birth,\n       d.number AS Car_Number,\n       d.code AS Code,\n       d.driverRef AS Driver_Ref,\n       Teams_Driven_For,\n       Debut_Season,\n       Latest_Season,\n       Seasons_Competed,\n       First_Grand_Prix,\n       First_Race_Date,\n       Total_Entries,\n       Career_Wins,\n       Career_Podiums,\n       Career_Points\nLIMIT 1",
+  "params": {
+   "driverId": 4
+  },
+  "rows": [
+   {
+    "Driver": "Fernando Alonso",
+    "Nationality": "Spanish",
+    "Date_Of_Birth": "1981-07-29",
+    "Car_Number": 14,
+    "Code": "ALO",
+    "Driver_Ref": "alonso",
+    "Teams_Driven_For": [
+     "Minardi",
+     "Renault",
+     "McLaren",
+     "Ferrari",
+     "Alpine F1 Team",
+     "Aston Martin"
+    ],
+    "Debut_Season": 2001,
+    "Latest_Season": 2024,
+    "Seasons_Competed": 21,
+    "First_Grand_Prix": "2001 Australian Grand Prix",
+    "First_Race_Date": "2001-03-04",
+    "Total_Entries": 404,
+    "Career_Wins": 32,
+    "Career_Podiums": 106,
+    "Career_Points": 2329.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-43",
+  "kind": "qa",
+  "group": "core_extra_profile",
+  "intent": "driver_profile",
+  "in_sheet": true,
+  "question": "List every team Kimi Raikkonen has raced for.",
+  "entities": {
+   "driver": "Kimi Räikkönen"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_profile_and_career_summary",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)\nOPTIONAL MATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, res, r, c\nORDER BY r.date ASC, r.round ASC\nWITH d,\n     collect(DISTINCT c.constructor_name) AS Teams_Driven_For,\n     min(r.year) AS Debut_Season,\n     max(r.year) AS Latest_Season,\n     count(DISTINCT r.year) AS Seasons_Competed,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.year) + ' ' + r.name END)) AS First_Grand_Prix,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.date) END)) AS First_Race_Date,\n     count(res) AS Total_Entries,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Career_Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Career_Podiums,\n     sum(res.points) AS Career_Points\nRETURN d.forename + ' ' + d.surname AS Driver,\n       d.nationality AS Nationality,\n       toString(d.dob) AS Date_Of_Birth,\n       d.number AS Car_Number,\n       d.code AS Code,\n       d.driverRef AS Driver_Ref,\n       Teams_Driven_For,\n       Debut_Season,\n       Latest_Season,\n       Seasons_Competed,\n       First_Grand_Prix,\n       First_Race_Date,\n       Total_Entries,\n       Career_Wins,\n       Career_Podiums,\n       Career_Points\nLIMIT 1",
+  "params": {
+   "driverId": 8
+  },
+  "rows": [
+   {
+    "Driver": "Kimi Räikkönen",
+    "Nationality": "Finnish",
+    "Date_Of_Birth": "1979-10-17",
+    "Car_Number": 7,
+    "Code": "RAI",
+    "Driver_Ref": "raikkonen",
+    "Teams_Driven_For": [
+     "Sauber",
+     "McLaren",
+     "Ferrari",
+     "Lotus F1",
+     "Alfa Romeo"
+    ],
+    "Debut_Season": 2001,
+    "Latest_Season": 2021,
+    "Seasons_Competed": 19,
+    "First_Grand_Prix": "2001 Australian Grand Prix",
+    "First_Race_Date": "2001-03-04",
+    "Total_Entries": 352,
+    "Career_Wins": 21,
+    "Career_Podiums": 103,
+    "Career_Points": 1873.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-44",
+  "kind": "qa",
+  "group": "core_extra_profile",
+  "intent": "driver_profile",
+  "in_sheet": true,
+  "question": "Which race was Max Verstappen's first in Formula 1?",
+  "entities": {
+   "driver": "Max Verstappen"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_profile_and_career_summary",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})\nOPTIONAL MATCH (d)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)\nOPTIONAL MATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, res, r, c\nORDER BY r.date ASC, r.round ASC\nWITH d,\n     collect(DISTINCT c.constructor_name) AS Teams_Driven_For,\n     min(r.year) AS Debut_Season,\n     max(r.year) AS Latest_Season,\n     count(DISTINCT r.year) AS Seasons_Competed,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.year) + ' ' + r.name END)) AS First_Grand_Prix,\n     head(collect(CASE WHEN r IS NOT NULL THEN toString(r.date) END)) AS First_Race_Date,\n     count(res) AS Total_Entries,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Career_Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Career_Podiums,\n     sum(res.points) AS Career_Points\nRETURN d.forename + ' ' + d.surname AS Driver,\n       d.nationality AS Nationality,\n       toString(d.dob) AS Date_Of_Birth,\n       d.number AS Car_Number,\n       d.code AS Code,\n       d.driverRef AS Driver_Ref,\n       Teams_Driven_For,\n       Debut_Season,\n       Latest_Season,\n       Seasons_Competed,\n       First_Grand_Prix,\n       First_Race_Date,\n       Total_Entries,\n       Career_Wins,\n       Career_Podiums,\n       Career_Points\nLIMIT 1",
+  "params": {
+   "driverId": 830
+  },
+  "rows": [
+   {
+    "Driver": "Max Verstappen",
+    "Nationality": "Dutch",
+    "Date_Of_Birth": "1997-09-30",
+    "Car_Number": 33,
+    "Code": "VER",
+    "Driver_Ref": "max_verstappen",
+    "Teams_Driven_For": [
+     "Toro Rosso",
+     "Red Bull"
+    ],
+    "Debut_Season": 2015,
+    "Latest_Season": 2024,
+    "Seasons_Competed": 10,
+    "First_Grand_Prix": "2015 Australian Grand Prix",
+    "First_Race_Date": "2015-03-15",
+    "Total_Entries": 209,
+    "Career_Wins": 63,
+    "Career_Podiums": 112,
+    "Career_Points": 2912.5
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-45",
+  "kind": "qa",
+  "group": "follow_up",
+  "intent": "driver_performance",
+  "in_sheet": false,
+  "question": "And in 2023?",
+  "entities": {
+   "driver": "Charles Leclerc",
+   "year": 2023
+  },
+  "follow_up": true,
+  "cache": {
+   "driver": "Charles Leclerc",
+   "year": 2022
+  },
+  "template": "driver_season_or_career_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH d,\n     min(s.year) AS First_Season,\n     max(s.year) AS Last_Season,\n     count(res) AS Entries,\n     count(DISTINCT CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN r END) AS Starts,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(CASE WHEN res.points > 0 THEN 1 END) AS Points_Finishes,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+') THEN 1 END) AS Retirements,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish\nRETURN d.forename + ' ' + d.surname AS Driver,\n       First_Season,\n       Last_Season,\n       Entries,\n       Starts,\n       Points,\n       Wins,\n       Podiums,\n       Points_Finishes,\n       Retirements,\n       Best_Finish,\n       Avg_Finish\nLIMIT 10",
+  "params": {
+   "driverId": 844,
+   "year": 2023,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Driver": "Charles Leclerc",
+    "First_Season": 2023,
+    "Last_Season": 2023,
+    "Entries": 22,
+    "Starts": 22,
+    "Points": 185.0,
+    "Wins": 0,
+    "Podiums": 6,
+    "Points_Finishes": 16,
+    "Retirements": 5,
+    "Best_Finish": 2,
+    "Avg_Finish": 8.23
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-46",
+  "kind": "qa",
+  "group": "follow_up",
+  "intent": "driver_performance",
+  "in_sheet": false,
+  "question": "What about Norris?",
+  "entities": {
+   "driver": "Lando Norris",
+   "year": 2023
+  },
+  "follow_up": true,
+  "cache": {
+   "driver": "Charles Leclerc",
+   "year": 2023
+  },
+  "template": "driver_season_or_career_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH d,\n     min(s.year) AS First_Season,\n     max(s.year) AS Last_Season,\n     count(res) AS Entries,\n     count(DISTINCT CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN r END) AS Starts,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(CASE WHEN res.points > 0 THEN 1 END) AS Points_Finishes,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+') THEN 1 END) AS Retirements,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish\nRETURN d.forename + ' ' + d.surname AS Driver,\n       First_Season,\n       Last_Season,\n       Entries,\n       Starts,\n       Points,\n       Wins,\n       Podiums,\n       Points_Finishes,\n       Retirements,\n       Best_Finish,\n       Avg_Finish\nLIMIT 10",
+  "params": {
+   "driverId": 846,
+   "year": 2023,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [
+   {
+    "Driver": "Lando Norris",
+    "First_Season": 2023,
+    "Last_Season": 2023,
+    "Entries": 22,
+    "Starts": 22,
+    "Points": 184.0,
+    "Wins": 0,
+    "Podiums": 7,
+    "Points_Finishes": 16,
+    "Retirements": 1,
+    "Best_Finish": 2,
+    "Avg_Finish": 8.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-47",
+  "kind": "qa",
+  "group": "follow_up",
+  "intent": "driver_performance",
+  "in_sheet": false,
+  "question": "What about at Monza?",
+  "entities": {
+   "driver": "Lewis Hamilton",
+   "circuit": "Monza",
+   "before_year": 2020
+  },
+  "follow_up": true,
+  "cache": {
+   "driver": "Lewis Hamilton",
+   "circuit": "Silverstone",
+   "before_year": 2020
+  },
+  "template": "driver_at_circuit_stats",
+  "cypher": "MATCH (c:Circuit {circuitId: $circuitId})<-[:AT_CIRCUIT]-(r:Race)<-[:FOR_RACE]-(res:Result)-[:BY_DRIVER]->(d:Driver {driverId: $driverId}),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\n  AND ($before_year IS NULL OR r.date < date(toString($before_year) + '-01-01'))\n  AND ($before_date IS NULL OR r.date < date($before_date))\n  AND NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']\nWITH d, c,\n     count(DISTINCT r) AS Starts,\n     count(CASE WHEN res.positionOrder = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish,\n     sum(res.points) AS Points\nRETURN d.forename + ' ' + d.surname AS Driver,\n       c.circuit_name AS Circuit,\n       Starts,\n       Wins,\n       Podiums,\n       Best_Finish,\n       Avg_Finish,\n       Points\nLIMIT 10",
+  "params": {
+   "driverId": 1,
+   "circuitId": 14,
+   "year": null,
+   "start_year": null,
+   "end_year": null,
+   "before_year": 2020,
+   "before_date": null
+  },
+  "rows": [
+   {
+    "Driver": "Lewis Hamilton",
+    "Circuit": "Autodromo Nazionale di Monza",
+    "Starts": 13,
+    "Wins": 5,
+    "Podiums": 8,
+    "Best_Finish": 1,
+    "Avg_Finish": 5.15,
+    "Points": 183.0
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-48",
+  "kind": "qa",
+  "group": "follow_up",
+  "intent": "constructor_performance",
+  "in_sheet": false,
+  "question": "And for McLaren?",
+  "entities": {
+   "constructor": "McLaren",
+   "start_year": 2014,
+   "end_year": 2021
+  },
+  "follow_up": true,
+  "cache": {
+   "constructor": "Williams",
+   "start_year": 2014,
+   "end_year": 2021
+  },
+  "template": "constructor_period_performance",
+  "cypher": "MATCH (c:Constructor)<-[:FOR_CONSTRUCTOR]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status),\n      (r)-[:AT_CIRCUIT]->(cir:Circuit)\nWHERE c.constructorId IN $constructorIds\n  AND ($circuitId IS NULL OR cir.circuitId = $circuitId)\n  AND ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH c,\n     min(s.year) AS Start_Season,\n     max(s.year) AS End_Season,\n     count(res) AS Entries,\n     count(CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN 1 END) AS Starts,\n     count(CASE WHEN st.status = 'Finished' OR st.status STARTS WITH '+' THEN 1 END) AS Classified,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+' OR st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']) THEN 1 END) AS Retirements,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums\nRETURN c.constructor_name AS Constructor,\n       Start_Season,\n       End_Season,\n       Entries,\n       Starts,\n       Classified,\n       Retirements,\n       round(toFloat(Classified) / Entries, 4) AS Reliability,\n       round(toFloat(Classified) / CASE WHEN Starts > 0 THEN Starts ELSE 1 END, 4) AS Classified_Start_Share,\n       Points,\n       Wins,\n       Podiums\nORDER BY Wins DESC, Points DESC, Constructor ASC\nLIMIT 10",
+  "params": {
+   "constructorIds": [
+    1
+   ],
+   "circuitId": null,
+   "year": null,
+   "start_year": 2014,
+   "end_year": 2021
+  },
+  "rows": [
+   {
+    "Constructor": "McLaren",
+    "Start_Season": 2014,
+    "End_Season": 2021,
+    "Entries": 320,
+    "Starts": 318,
+    "Classified": 248,
+    "Retirements": 70,
+    "Reliability": 0.775,
+    "Classified_Start_Share": 0.7799,
+    "Points": 997.0,
+    "Wins": 1,
+    "Podiums": 10
+   }
+  ],
+  "is_empty": false
+ },
+ {
+  "id": "QA-53",
+  "kind": "qa",
+  "group": "empty_result",
+  "intent": "driver_performance",
+  "in_sheet": false,
+  "question": "How many Grand Prix points did Lewis Hamilton score in 1955?",
+  "entities": {
+   "driver": "Lewis Hamilton",
+   "year": 1955
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_season_or_career_stats",
+  "cypher": "MATCH (d:Driver {driverId: $driverId})<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR s.year = $year)\n  AND ($start_year IS NULL OR s.year >= $start_year)\n  AND ($end_year IS NULL OR s.year <= $end_year)\nWITH d,\n     min(s.year) AS First_Season,\n     max(s.year) AS Last_Season,\n     count(res) AS Entries,\n     count(DISTINCT CASE WHEN NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew'] THEN r END) AS Starts,\n     sum(res.points) AS Points,\n     count(CASE WHEN res.position = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     count(CASE WHEN res.points > 0 THEN 1 END) AS Points_Finishes,\n     count(CASE WHEN NOT (st.status = 'Finished' OR st.status STARTS WITH '+') THEN 1 END) AS Retirements,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish\nRETURN d.forename + ' ' + d.surname AS Driver,\n       First_Season,\n       Last_Season,\n       Entries,\n       Starts,\n       Points,\n       Wins,\n       Podiums,\n       Points_Finishes,\n       Retirements,\n       Best_Finish,\n       Avg_Finish\nLIMIT 10",
+  "params": {
+   "driverId": 1,
+   "year": 1955,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-54",
+  "kind": "qa",
+  "group": "empty_result",
+  "intent": "driver_performance",
+  "in_sheet": false,
+  "question": "How many wins did Max Verstappen have at Pescara?",
+  "entities": {
+   "driver": "Max Verstappen",
+   "circuit": "Pescara"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_at_circuit_stats",
+  "cypher": "MATCH (c:Circuit {circuitId: $circuitId})<-[:AT_CIRCUIT]-(r:Race)<-[:FOR_RACE]-(res:Result)-[:BY_DRIVER]->(d:Driver {driverId: $driverId}),\n      (res)-[:HAS_STATUS]->(st:Status)\nWHERE ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\n  AND ($before_year IS NULL OR r.date < date(toString($before_year) + '-01-01'))\n  AND ($before_date IS NULL OR r.date < date($before_date))\n  AND NOT st.status IN ['Did not qualify', 'Did not prequalify', 'Withdrew']\nWITH d, c,\n     count(DISTINCT r) AS Starts,\n     count(CASE WHEN res.positionOrder = 1 THEN 1 END) AS Wins,\n     count(CASE WHEN res.positionOrder <= 3 THEN 1 END) AS Podiums,\n     min(res.positionOrder) AS Best_Finish,\n     round(avg(res.positionOrder), 2) AS Avg_Finish,\n     sum(res.points) AS Points\nRETURN d.forename + ' ' + d.surname AS Driver,\n       c.circuit_name AS Circuit,\n       Starts,\n       Wins,\n       Podiums,\n       Best_Finish,\n       Avg_Finish,\n       Points\nLIMIT 10",
+  "params": {
+   "driverId": 830,
+   "circuitId": 65,
+   "year": null,
+   "start_year": null,
+   "end_year": null,
+   "before_year": null,
+   "before_date": null
+  },
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-55",
+  "kind": "qa",
+  "group": "empty_result",
+  "intent": "head_to_head",
+  "in_sheet": false,
+  "question": "Who finished ahead more often as teammates, Lando Norris or Juan Fangio?",
+  "entities": {
+   "driver1": "Lando Norris",
+   "driver2": "Juan Fangio"
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "teammate_race_head_to_head",
+  "cypher": "MATCH (d1:Driver {driverId: $driver1Id})<-[:BY_DRIVER]-(res1:Result)-[:FOR_RACE]->(r:Race)<-[:FOR_RACE]-(res2:Result)-[:BY_DRIVER]->(d2:Driver {driverId: $driver2Id}),\n      (res1)-[:FOR_CONSTRUCTOR]->(c:Constructor)<-[:FOR_CONSTRUCTOR]-(res2)\nWHERE ($constructorId IS NULL OR c.constructorId = $constructorId)\n  AND ($year IS NULL OR r.year = $year)\n  AND ($start_year IS NULL OR r.year >= $start_year)\n  AND ($end_year IS NULL OR r.year <= $end_year)\nRETURN c.constructor_name AS Constructor,\n       d1.forename + ' ' + d1.surname AS Driver_1,\n       d2.forename + ' ' + d2.surname AS Driver_2,\n       count(DISTINCT r) AS Shared_Races,\n       count(CASE WHEN res1.positionOrder < res2.positionOrder THEN 1 END) AS Driver_1_Ahead,\n       count(CASE WHEN res2.positionOrder < res1.positionOrder THEN 1 END) AS Driver_2_Ahead,\n       sum(res1.points) AS Driver_1_Points,\n       sum(res2.points) AS Driver_2_Points,\n       count(CASE WHEN res1.positionOrder = 1 THEN 1 END) AS Driver_1_Wins,\n       count(CASE WHEN res2.positionOrder = 1 THEN 1 END) AS Driver_2_Wins,\n       count(CASE WHEN res1.positionOrder <= 3 THEN 1 END) AS Driver_1_Podiums,\n       count(CASE WHEN res2.positionOrder <= 3 THEN 1 END) AS Driver_2_Podiums\nORDER BY Shared_Races DESC\nLIMIT 10",
+  "params": {
+   "driver1Id": 846,
+   "driver2Id": 579,
+   "constructorId": null,
+   "year": null,
+   "start_year": null,
+   "end_year": null
+  },
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-56",
+  "kind": "qa",
+  "group": "empty_result",
+  "intent": "season_history",
+  "in_sheet": false,
+  "question": "Which drivers changed their primary constructor between 1950 and 2024?",
+  "entities": {
+   "year1": 1950,
+   "year2": 2024
+  },
+  "follow_up": false,
+  "cache": null,
+  "template": "driver_team_changes_between_seasons",
+  "cypher": "MATCH (d:Driver)<-[:BY_DRIVER]-(res:Result)-[:FOR_RACE]->(r:Race)-[:IN_SEASON]->(s:Season)\nWHERE s.year IN [$year1, $year2]\nMATCH (res)-[:FOR_CONSTRUCTOR]->(c:Constructor)\nWITH d, s.year AS yr, c, count(res) AS entries\nORDER BY entries DESC, c.constructorId ASC\nWITH d, yr, head(collect(c)) AS primaryCon\nWITH d,\n     head([x IN collect(CASE WHEN yr = $year1 THEN primaryCon END) WHERE x IS NOT NULL]) AS con1,\n     head([x IN collect(CASE WHEN yr = $year2 THEN primaryCon END) WHERE x IS NOT NULL]) AS con2\nWHERE con1 IS NOT NULL AND con2 IS NOT NULL AND con1.constructorId <> con2.constructorId\nWITH d.forename + ' ' + d.surname AS Driver,\n     con1.constructor_name AS Constructor_Season_1,\n     con2.constructor_name AS Constructor_Season_2\nORDER BY Driver ASC\nRETURN $year1 AS Season_1,\n       $year2 AS Season_2,\n       count(Driver) AS Drivers_Changed,\n       collect(Driver) AS Drivers,\n       collect(Driver + ' (' + Constructor_Season_1 + ' -> ' + Constructor_Season_2 + ')') AS Transfers\nLIMIT 1",
+  "params": {
+   "year1": 1950,
+   "year2": 2024
+  },
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-57",
+  "kind": "qa",
+  "group": "out_of_scope",
+  "intent": "out_of_scope",
+  "in_sheet": true,
+  "question": "What was Lewis Hamilton's annual salary at Mercedes in 2023?",
+  "entities": {},
+  "follow_up": false,
+  "cache": null,
+  "template": "none",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-58",
+  "kind": "qa",
+  "group": "out_of_scope",
+  "intent": "out_of_scope",
+  "in_sheet": true,
+  "question": "What was Max Verstappen's rear tire surface temperature on lap 15 of the 2023 Qatar Grand Prix?",
+  "entities": {},
+  "follow_up": false,
+  "cache": null,
+  "template": "none",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-59",
+  "kind": "qa",
+  "group": "out_of_scope",
+  "intent": "out_of_scope",
+  "in_sheet": true,
+  "question": "How many sprint race points did Oscar Piastri score in the 2023 F1 sprint shootouts?",
+  "entities": {},
+  "follow_up": false,
+  "cache": null,
+  "template": "none",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "QA-60",
+  "kind": "qa",
+  "group": "out_of_scope",
+  "intent": "out_of_scope",
+  "in_sheet": true,
+  "question": "Which country won the 2022 FIFA World Cup final in Lusail?",
+  "entities": {},
+  "follow_up": false,
+  "cache": null,
+  "template": "none",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "is_empty": true
+ },
+ {
+  "id": "POD-01",
+  "kind": "podium",
+  "group": "podium",
+  "intent": "podium_prediction",
+  "in_sheet": true,
+  "question": "Predict Max Verstappen at the 2024 Saudi Arabian Grand Prix.",
+  "entities": {
+   "driver": "Max Verstappen",
+   "year": 2024,
+   "race_name": "Saudi Arabian Grand Prix"
+  },
+  "explanation_prompt": {
+   "persona": "You are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.",
+   "context": "Target Entry: Max Verstappen at 2024 Saudi Arabian Grand Prix\nModel: Random forest\nPredicted Podium Probability: 64.4% (0.6441)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Podium (Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 1.0, 'drv_pos': 1.0, 'drv_pts_share': 1.0, 'drv_wins': 1.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.3422, 'drv_pos': 0.0792, 'drv_pts_share': 0.0757, 'drv_wins': 0.0052}\nLive LIME Weights (local linear fit R^2=0.818): {'grid': 0.2631, 'drv_pos': 0.0739, 'drv_pts_share': 0.0573, 'drv_wins': 0.02}\nStrongest Positive Contributions: [('grid', 0.3422), ('drv_pos', 0.0792), ('drv_pts_share', 0.0757), ('drv_wins', 0.0052)]\nStrongest Negative Contributions: []\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-03-09): {'Driver': 'Max Verstappen', 'Circuit': 'Jeddah Corniche Circuit', 'Prior_Circuit_Starts': 3, 'Prior_Circuit_Wins': 1, 'Prior_Circuit_Podiums': 3, 'Prior_Circuit_Best_Finish': 1, 'Prior_Circuit_Avg_Finish': 1.67}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-03-09): {'Constructor': 'Red Bull', 'Prior_Constructor_Entries_Recent': 90, 'Prior_Constructor_Classified': 83, 'Prior_Constructor_Reliability': 0.9222, 'Prior_Constructor_Podiums': 60, 'Prior_Constructor_Wins': 39}",
+   "task": "Explain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context.",
+   "full_prompt": "PERSONA:\nYou are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.\n\nCONTEXT:\nTarget Entry: Max Verstappen at 2024 Saudi Arabian Grand Prix\nModel: Random forest\nPredicted Podium Probability: 64.4% (0.6441)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Podium (Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 1.0, 'drv_pos': 1.0, 'drv_pts_share': 1.0, 'drv_wins': 1.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.3422, 'drv_pos': 0.0792, 'drv_pts_share': 0.0757, 'drv_wins': 0.0052}\nLive LIME Weights (local linear fit R^2=0.818): {'grid': 0.2631, 'drv_pos': 0.0739, 'drv_pts_share': 0.0573, 'drv_wins': 0.02}\nStrongest Positive Contributions: [('grid', 0.3422), ('drv_pos', 0.0792), ('drv_pts_share', 0.0757), ('drv_wins', 0.0052)]\nStrongest Negative Contributions: []\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-03-09): {'Driver': 'Max Verstappen', 'Circuit': 'Jeddah Corniche Circuit', 'Prior_Circuit_Starts': 3, 'Prior_Circuit_Wins': 1, 'Prior_Circuit_Podiums': 3, 'Prior_Circuit_Best_Finish': 1, 'Prior_Circuit_Avg_Finish': 1.67}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-03-09): {'Constructor': 'Red Bull', 'Prior_Constructor_Entries_Recent': 90, 'Prior_Constructor_Classified': 83, 'Prior_Constructor_Reliability': 0.9222, 'Prior_Constructor_Podiums': 60, 'Prior_Constructor_Wins': 39}\n\nTASK:\nExplain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context."
+  },
+  "fallback": "For **Max Verstappen** entering **the 2024 Saudi Arabian Grand Prix**, the saved Milestone 1 **Random forest** estimates a podium probability of **64.4%** (`0.644`), which sits at or above the Milestone 1 decision threshold of **43.2%** (`0.432`) and yields a prediction of a **Podium finish** (starting from an average baseline podium rate of **14.2%**).\n\n**Features pushing the model's probability up:** The model places positive weight on starting grid slot P1 (`grid` = 1) (+34.2 percentage points, `SHAP = +0.3422`, `LIME = +0.2631`); and pre-race championship rank P1 (`drv_pos` = 1) (+7.9 percentage points, `SHAP = +0.0792`, `LIME = +0.0739`); and pre-race share of the championship leader's points (`drv_pts_share` = 1.000) (+7.6 percentage points, `SHAP = +0.0757`, `LIME = +0.0573`); and prior season wins entering the round (`drv_wins` = 1) (+0.5 percentage points, `SHAP = +0.0052`, `LIME = +0.0200`).\n\n**Features pushing the model's probability down:** None of the four pre-race inputs pulled the score downward for this entry.\n\n**Model reliance vs. global Milestone 1 patterns:** Globally across validation races in Milestone 1, the model relies most heavily on starting grid position (`grid` mean `|SHAP| = 0.1055`), followed by prior championship position (`drv_pos` = `0.0316`), points share (`drv_pts_share` = `0.0252`), and prior season wins (`drv_wins` = `0.0068`). These SHAP and LIME values reflect statistical patterns that the model relies on to weight each pre-race input.\n\n**Supporting Pre-Race Knowledge Graph Facts:** Prior to `2024-03-09`, **Max Verstappen** had **3** Grand Prix starts at **Jeddah Corniche Circuit** in the Knowledge Graph, recording **1** wins, **3** podiums, a best finish of **P1**, and an average finish of **1.67**. Over recent seasons strictly before `2024-03-09`, constructor **Red Bull** logged **83** classified finishes out of **90** race entries (a pre-race reliability rate of **92.2%**) with **60** podiums and **39** wins.\n\n**Recorded Historical Outcome:** In the actual race, Max Verstappen finished **P1** (Podium, status: *Finished*).",
+  "shap": {
+   "grid": 0.3422,
+   "drv_pos": 0.0792,
+   "drv_pts_share": 0.0757,
+   "drv_wins": 0.0052
+  },
+  "top_features": [
+   "grid",
+   "drv_pos"
+  ],
+  "probability": 0.6441,
+  "predicted_podium": true
+ },
+ {
+  "id": "POD-02",
+  "kind": "podium",
+  "group": "podium",
+  "intent": "podium_prediction",
+  "in_sheet": true,
+  "question": "Predict Charles Leclerc at the 2022 Bahrain Grand Prix.",
+  "entities": {
+   "driver": "Charles Leclerc",
+   "year": 2022,
+   "race_name": "Bahrain Grand Prix"
+  },
+  "explanation_prompt": {
+   "persona": "You are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.",
+   "context": "Target Entry: Charles Leclerc at 2022 Bahrain Grand Prix\nModel: Random forest\nPredicted Podium Probability: 47.7% (0.4767)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Podium (Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 1.0, 'drv_pos': 12.0, 'drv_pts_share': 0.07550019950977598, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): ['drv_pos', 'drv_pts_share', 'drv_wins']\nLive SHAP Contributions (in probability units): {'grid': 0.3362, 'drv_pos': 0.0042, 'drv_pts_share': -0.0033, 'drv_wins': -0.0022}\nLive LIME Weights (local linear fit R^2=0.762): {'grid': 0.2589, 'drv_pos': -0.0164, 'drv_pts_share': -0.0241, 'drv_wins': -0.0176}\nStrongest Positive Contributions: [('grid', 0.3362), ('drv_pos', 0.0042)]\nStrongest Negative Contributions: [('drv_pts_share', -0.0033), ('drv_wins', -0.0022)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2022-03-20): {'Driver': 'Charles Leclerc', 'Circuit': 'Bahrain International Circuit', 'Prior_Circuit_Starts': 5, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 1, 'Prior_Circuit_Best_Finish': 3, 'Prior_Circuit_Avg_Finish': 10.2}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2022-03-20): {'Constructor': 'Ferrari', 'Prior_Constructor_Entries_Recent': 78, 'Prior_Constructor_Classified': 70, 'Prior_Constructor_Reliability': 0.8974, 'Prior_Constructor_Podiums': 8, 'Prior_Constructor_Wins': 0}",
+   "task": "Explain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context.",
+   "full_prompt": "PERSONA:\nYou are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.\n\nCONTEXT:\nTarget Entry: Charles Leclerc at 2022 Bahrain Grand Prix\nModel: Random forest\nPredicted Podium Probability: 47.7% (0.4767)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Podium (Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 1.0, 'drv_pos': 12.0, 'drv_pts_share': 0.07550019950977598, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): ['drv_pos', 'drv_pts_share', 'drv_wins']\nLive SHAP Contributions (in probability units): {'grid': 0.3362, 'drv_pos': 0.0042, 'drv_pts_share': -0.0033, 'drv_wins': -0.0022}\nLive LIME Weights (local linear fit R^2=0.762): {'grid': 0.2589, 'drv_pos': -0.0164, 'drv_pts_share': -0.0241, 'drv_wins': -0.0176}\nStrongest Positive Contributions: [('grid', 0.3362), ('drv_pos', 0.0042)]\nStrongest Negative Contributions: [('drv_pts_share', -0.0033), ('drv_wins', -0.0022)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2022-03-20): {'Driver': 'Charles Leclerc', 'Circuit': 'Bahrain International Circuit', 'Prior_Circuit_Starts': 5, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 1, 'Prior_Circuit_Best_Finish': 3, 'Prior_Circuit_Avg_Finish': 10.2}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2022-03-20): {'Constructor': 'Ferrari', 'Prior_Constructor_Entries_Recent': 78, 'Prior_Constructor_Classified': 70, 'Prior_Constructor_Reliability': 0.8974, 'Prior_Constructor_Podiums': 8, 'Prior_Constructor_Wins': 0}\n\nTASK:\nExplain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context."
+  },
+  "fallback": "For **Charles Leclerc** entering **the 2022 Bahrain Grand Prix**, the saved Milestone 1 **Random forest** estimates a podium probability of **47.7%** (`0.477`), which sits at or above the Milestone 1 decision threshold of **43.2%** (`0.432`) and yields a prediction of a **Podium finish** (starting from an average baseline podium rate of **14.2%**).\n\n*(Note: `drv_pos` = 12, `drv_pts_share` = 0.0755, `drv_wins` = 0 were not present prior to this round and were filled with the Milestone 1 training medians.)*\n\n**Features pushing the model's probability up:** The model places positive weight on starting grid slot P1 (`grid` = 1) (+33.6 percentage points, `SHAP = +0.3362`, `LIME = +0.2589`); and pre-race championship rank P12 (`drv_pos` = 12) (+0.4 percentage points, `SHAP = +0.0042`, `LIME = -0.0164`).\n\n**Features pushing the model's probability down:** The score is pulled downward in the model by pre-race share of the championship leader's points (`drv_pts_share` = 0.076) (-0.3 percentage points, `SHAP = -0.0033`, `LIME = -0.0241`); and prior season wins entering the round (`drv_wins` = 0) (-0.2 percentage points, `SHAP = -0.0022`, `LIME = -0.0176`).\n\n**Model reliance vs. global Milestone 1 patterns:** Globally across validation races in Milestone 1, the model relies most heavily on starting grid position (`grid` mean `|SHAP| = 0.1055`), followed by prior championship position (`drv_pos` = `0.0316`), points share (`drv_pts_share` = `0.0252`), and prior season wins (`drv_wins` = `0.0068`). These SHAP and LIME values reflect statistical patterns that the model relies on to weight each pre-race input.\n\n**Supporting Pre-Race Knowledge Graph Facts:** Prior to `2022-03-20`, **Charles Leclerc** had **5** Grand Prix starts at **Bahrain International Circuit** in the Knowledge Graph, recording **0** wins, **1** podiums, a best finish of **P3**, and an average finish of **10.2**. Over recent seasons strictly before `2022-03-20`, constructor **Ferrari** logged **70** classified finishes out of **78** race entries (a pre-race reliability rate of **89.7%**) with **8** podiums and **0** wins.\n\n**Recorded Historical Outcome:** In the actual race, Charles Leclerc finished **P1** (Podium, status: *Finished*).",
+  "shap": {
+   "grid": 0.3362,
+   "drv_pos": 0.0042,
+   "drv_pts_share": -0.0033,
+   "drv_wins": -0.0022
+  },
+  "top_features": [
+   "grid",
+   "drv_pos"
+  ],
+  "probability": 0.4767,
+  "predicted_podium": true
+ },
+ {
+  "id": "POD-03",
+  "kind": "podium",
+  "group": "podium",
+  "intent": "podium_prediction",
+  "in_sheet": true,
+  "question": "Predict Fernando Alonso at the 2023 Monaco Grand Prix.",
+  "entities": {
+   "driver": "Fernando Alonso",
+   "year": 2023,
+   "race_name": "Monaco Grand Prix"
+  },
+  "explanation_prompt": {
+   "persona": "You are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.",
+   "context": "Target Entry: Fernando Alonso at 2023 Monaco Grand Prix\nModel: Random forest\nPredicted Podium Probability: 56.0% (0.5603)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Podium (Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 2.0, 'drv_pos': 3.0, 'drv_pts_share': 0.6302521008403361, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.3136, 'drv_pos': 0.0566, 'drv_pts_share': 0.0501, 'drv_wins': -0.0017}\nLive LIME Weights (local linear fit R^2=0.819): {'grid': 0.2642, 'drv_pos': 0.0696, 'drv_pts_share': 0.0554, 'drv_wins': -0.0196}\nStrongest Positive Contributions: [('grid', 0.3136), ('drv_pos', 0.0566), ('drv_pts_share', 0.0501)]\nStrongest Negative Contributions: [('drv_wins', -0.0017)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2023-05-28): {'Driver': 'Fernando Alonso', 'Circuit': 'Circuit de Monaco', 'Prior_Circuit_Starts': 18, 'Prior_Circuit_Wins': 2, 'Prior_Circuit_Podiums': 4, 'Prior_Circuit_Best_Finish': 1, 'Prior_Circuit_Avg_Finish': 7.72}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2023-05-28): {'Constructor': 'Aston Martin', 'Prior_Constructor_Entries_Recent': 98, 'Prior_Constructor_Classified': 83, 'Prior_Constructor_Reliability': 0.8469, 'Prior_Constructor_Podiums': 5, 'Prior_Constructor_Wins': 0}",
+   "task": "Explain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context.",
+   "full_prompt": "PERSONA:\nYou are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.\n\nCONTEXT:\nTarget Entry: Fernando Alonso at 2023 Monaco Grand Prix\nModel: Random forest\nPredicted Podium Probability: 56.0% (0.5603)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Podium (Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 2.0, 'drv_pos': 3.0, 'drv_pts_share': 0.6302521008403361, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.3136, 'drv_pos': 0.0566, 'drv_pts_share': 0.0501, 'drv_wins': -0.0017}\nLive LIME Weights (local linear fit R^2=0.819): {'grid': 0.2642, 'drv_pos': 0.0696, 'drv_pts_share': 0.0554, 'drv_wins': -0.0196}\nStrongest Positive Contributions: [('grid', 0.3136), ('drv_pos', 0.0566), ('drv_pts_share', 0.0501)]\nStrongest Negative Contributions: [('drv_wins', -0.0017)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2023-05-28): {'Driver': 'Fernando Alonso', 'Circuit': 'Circuit de Monaco', 'Prior_Circuit_Starts': 18, 'Prior_Circuit_Wins': 2, 'Prior_Circuit_Podiums': 4, 'Prior_Circuit_Best_Finish': 1, 'Prior_Circuit_Avg_Finish': 7.72}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2023-05-28): {'Constructor': 'Aston Martin', 'Prior_Constructor_Entries_Recent': 98, 'Prior_Constructor_Classified': 83, 'Prior_Constructor_Reliability': 0.8469, 'Prior_Constructor_Podiums': 5, 'Prior_Constructor_Wins': 0}\n\nTASK:\nExplain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context."
+  },
+  "fallback": "For **Fernando Alonso** entering **the 2023 Monaco Grand Prix**, the saved Milestone 1 **Random forest** estimates a podium probability of **56.0%** (`0.560`), which sits at or above the Milestone 1 decision threshold of **43.2%** (`0.432`) and yields a prediction of a **Podium finish** (starting from an average baseline podium rate of **14.2%**).\n\n**Features pushing the model's probability up:** The model places positive weight on starting grid slot P2 (`grid` = 2) (+31.4 percentage points, `SHAP = +0.3136`, `LIME = +0.2642`); and pre-race championship rank P3 (`drv_pos` = 3) (+5.7 percentage points, `SHAP = +0.0566`, `LIME = +0.0696`); and pre-race share of the championship leader's points (`drv_pts_share` = 0.630) (+5.0 percentage points, `SHAP = +0.0501`, `LIME = +0.0554`).\n\n**Features pushing the model's probability down:** The score is pulled downward in the model by prior season wins entering the round (`drv_wins` = 0) (-0.2 percentage points, `SHAP = -0.0017`, `LIME = -0.0196`).\n\n**Model reliance vs. global Milestone 1 patterns:** Globally across validation races in Milestone 1, the model relies most heavily on starting grid position (`grid` mean `|SHAP| = 0.1055`), followed by prior championship position (`drv_pos` = `0.0316`), points share (`drv_pts_share` = `0.0252`), and prior season wins (`drv_wins` = `0.0068`). These SHAP and LIME values reflect statistical patterns that the model relies on to weight each pre-race input.\n\n**Supporting Pre-Race Knowledge Graph Facts:** Prior to `2023-05-28`, **Fernando Alonso** had **18** Grand Prix starts at **Circuit de Monaco** in the Knowledge Graph, recording **2** wins, **4** podiums, a best finish of **P1**, and an average finish of **7.72**. Over recent seasons strictly before `2023-05-28`, constructor **Aston Martin** logged **83** classified finishes out of **98** race entries (a pre-race reliability rate of **84.7%**) with **5** podiums and **0** wins.\n\n**Recorded Historical Outcome:** In the actual race, Fernando Alonso finished **P2** (Podium, status: *Finished*).",
+  "shap": {
+   "grid": 0.3136,
+   "drv_pos": 0.0566,
+   "drv_pts_share": 0.0501,
+   "drv_wins": -0.0017
+  },
+  "top_features": [
+   "grid",
+   "drv_pos"
+  ],
+  "probability": 0.5603,
+  "predicted_podium": true
+ },
+ {
+  "id": "POD-04",
+  "kind": "podium",
+  "group": "podium",
+  "intent": "podium_prediction",
+  "in_sheet": true,
+  "question": "Predict Norris at the 2024 Miami Grand Prix.",
+  "entities": {
+   "driver": "Lando Norris",
+   "year": 2024,
+   "race_name": "Miami Grand Prix"
+  },
+  "explanation_prompt": {
+   "persona": "You are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.",
+   "context": "Target Entry: Lando Norris at 2024 Miami Grand Prix\nModel: Random forest\nPredicted Podium Probability: 27.0% (0.2701)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Not Podium (Outside Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 5.0, 'drv_pos': 5.0, 'drv_pts_share': 0.5272727272727272, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.0775, 'drv_pos': 0.0425, 'drv_pts_share': 0.0104, 'drv_wins': -0.0021}\nLive LIME Weights (local linear fit R^2=0.821): {'grid': 0.2668, 'drv_pos': 0.0649, 'drv_pts_share': 0.0543, 'drv_wins': -0.0194}\nStrongest Positive Contributions: [('grid', 0.0775), ('drv_pos', 0.0425), ('drv_pts_share', 0.0104)]\nStrongest Negative Contributions: [('drv_wins', -0.0021)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-05-05): {'Driver': 'Lando Norris', 'Circuit': 'Miami International Autodrome', 'Prior_Circuit_Starts': 2, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 0, 'Prior_Circuit_Best_Finish': 17, 'Prior_Circuit_Avg_Finish': 18.0}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-05-05): {'Constructor': 'McLaren', 'Prior_Constructor_Entries_Recent': 98, 'Prior_Constructor_Classified': 89, 'Prior_Constructor_Reliability': 0.9082, 'Prior_Constructor_Podiums': 12, 'Prior_Constructor_Wins': 0}",
+   "task": "Explain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context.",
+   "full_prompt": "PERSONA:\nYou are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.\n\nCONTEXT:\nTarget Entry: Lando Norris at 2024 Miami Grand Prix\nModel: Random forest\nPredicted Podium Probability: 27.0% (0.2701)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Not Podium (Outside Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 5.0, 'drv_pos': 5.0, 'drv_pts_share': 0.5272727272727272, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.0775, 'drv_pos': 0.0425, 'drv_pts_share': 0.0104, 'drv_wins': -0.0021}\nLive LIME Weights (local linear fit R^2=0.821): {'grid': 0.2668, 'drv_pos': 0.0649, 'drv_pts_share': 0.0543, 'drv_wins': -0.0194}\nStrongest Positive Contributions: [('grid', 0.0775), ('drv_pos', 0.0425), ('drv_pts_share', 0.0104)]\nStrongest Negative Contributions: [('drv_wins', -0.0021)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-05-05): {'Driver': 'Lando Norris', 'Circuit': 'Miami International Autodrome', 'Prior_Circuit_Starts': 2, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 0, 'Prior_Circuit_Best_Finish': 17, 'Prior_Circuit_Avg_Finish': 18.0}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-05-05): {'Constructor': 'McLaren', 'Prior_Constructor_Entries_Recent': 98, 'Prior_Constructor_Classified': 89, 'Prior_Constructor_Reliability': 0.9082, 'Prior_Constructor_Podiums': 12, 'Prior_Constructor_Wins': 0}\n\nTASK:\nExplain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context."
+  },
+  "fallback": "For **Lando Norris** entering **the 2024 Miami Grand Prix**, the saved Milestone 1 **Random forest** estimates a podium probability of **27.0%** (`0.270`), which sits below the Milestone 1 decision threshold of **43.2%** (`0.432`) and yields a prediction of **Not finishing on the podium** (starting from an average baseline podium rate of **14.2%**).\n\n**Features pushing the model's probability up:** The model places positive weight on starting grid slot P5 (`grid` = 5) (+7.8 percentage points, `SHAP = +0.0775`, `LIME = +0.2668`); and pre-race championship rank P5 (`drv_pos` = 5) (+4.2 percentage points, `SHAP = +0.0425`, `LIME = +0.0649`); and pre-race share of the championship leader's points (`drv_pts_share` = 0.527) (+1.0 percentage points, `SHAP = +0.0104`, `LIME = +0.0543`).\n\n**Features pushing the model's probability down:** The score is pulled downward in the model by prior season wins entering the round (`drv_wins` = 0) (-0.2 percentage points, `SHAP = -0.0021`, `LIME = -0.0194`).\n\n**Model reliance vs. global Milestone 1 patterns:** Globally across validation races in Milestone 1, the model relies most heavily on starting grid position (`grid` mean `|SHAP| = 0.1055`), followed by prior championship position (`drv_pos` = `0.0316`), points share (`drv_pts_share` = `0.0252`), and prior season wins (`drv_wins` = `0.0068`). These SHAP and LIME values reflect statistical patterns that the model relies on to weight each pre-race input.\n\n**Supporting Pre-Race Knowledge Graph Facts:** Prior to `2024-05-05`, **Lando Norris** had **2** Grand Prix starts at **Miami International Autodrome** in the Knowledge Graph, recording **0** wins, **0** podiums, a best finish of **P17**, and an average finish of **18.0**. Over recent seasons strictly before `2024-05-05`, constructor **McLaren** logged **89** classified finishes out of **98** race entries (a pre-race reliability rate of **90.8%**) with **12** podiums and **0** wins.\n\n**Recorded Historical Outcome:** In the actual race, Lando Norris finished **P1** (Podium, status: *Finished*).",
+  "shap": {
+   "grid": 0.0775,
+   "drv_pos": 0.0425,
+   "drv_pts_share": 0.0104,
+   "drv_wins": -0.0021
+  },
+  "top_features": [
+   "grid",
+   "drv_pos"
+  ],
+  "probability": 0.2701,
+  "predicted_podium": false
+ },
+ {
+  "id": "POD-05",
+  "kind": "podium",
+  "group": "podium",
+  "intent": "podium_prediction",
+  "in_sheet": false,
+  "question": "Predict Nico Hülkenberg at the 2024 British Grand Prix.",
+  "entities": {
+   "driver": "Nico Hülkenberg",
+   "year": 2024,
+   "race_name": "British Grand Prix"
+  },
+  "explanation_prompt": {
+   "persona": "You are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.",
+   "context": "Target Entry: Nico Hülkenberg at 2024 British Grand Prix\nModel: Random forest\nPredicted Podium Probability: 11.9% (0.1192)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Not Podium (Outside Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 6.0, 'drv_pos': 12.0, 'drv_pts_share': 0.05907172995780591, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.0231, 'drv_pos': -0.0165, 'drv_pts_share': -0.0263, 'drv_wins': -0.003}\nLive LIME Weights (local linear fit R^2=0.769): {'grid': 0.2619, 'drv_pos': -0.0116, 'drv_pts_share': -0.0285, 'drv_wins': -0.0166}\nStrongest Positive Contributions: [('grid', 0.0231)]\nStrongest Negative Contributions: [('drv_pts_share', -0.0263), ('drv_pos', -0.0165), ('drv_wins', -0.003)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-07-07): {'Driver': 'Nico Hülkenberg', 'Circuit': 'Silverstone Circuit', 'Prior_Circuit_Starts': 12, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 0, 'Prior_Circuit_Best_Finish': 6, 'Prior_Circuit_Avg_Finish': 9.67}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-07-07): {'Constructor': 'Haas F1 Team', 'Prior_Constructor_Entries_Recent': 110, 'Prior_Constructor_Classified': 93, 'Prior_Constructor_Reliability': 0.8455, 'Prior_Constructor_Podiums': 0, 'Prior_Constructor_Wins': 0}",
+   "task": "Explain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context.",
+   "full_prompt": "PERSONA:\nYou are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.\n\nCONTEXT:\nTarget Entry: Nico Hülkenberg at 2024 British Grand Prix\nModel: Random forest\nPredicted Podium Probability: 11.9% (0.1192)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Not Podium (Outside Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 6.0, 'drv_pos': 12.0, 'drv_pts_share': 0.05907172995780591, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': 0.0231, 'drv_pos': -0.0165, 'drv_pts_share': -0.0263, 'drv_wins': -0.003}\nLive LIME Weights (local linear fit R^2=0.769): {'grid': 0.2619, 'drv_pos': -0.0116, 'drv_pts_share': -0.0285, 'drv_wins': -0.0166}\nStrongest Positive Contributions: [('grid', 0.0231)]\nStrongest Negative Contributions: [('drv_pts_share', -0.0263), ('drv_pos', -0.0165), ('drv_wins', -0.003)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-07-07): {'Driver': 'Nico Hülkenberg', 'Circuit': 'Silverstone Circuit', 'Prior_Circuit_Starts': 12, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 0, 'Prior_Circuit_Best_Finish': 6, 'Prior_Circuit_Avg_Finish': 9.67}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-07-07): {'Constructor': 'Haas F1 Team', 'Prior_Constructor_Entries_Recent': 110, 'Prior_Constructor_Classified': 93, 'Prior_Constructor_Reliability': 0.8455, 'Prior_Constructor_Podiums': 0, 'Prior_Constructor_Wins': 0}\n\nTASK:\nExplain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context."
+  },
+  "fallback": "For **Nico Hülkenberg** entering **the 2024 British Grand Prix**, the saved Milestone 1 **Random forest** estimates a podium probability of **11.9%** (`0.119`), which sits below the Milestone 1 decision threshold of **43.2%** (`0.432`) and yields a prediction of **Not finishing on the podium** (starting from an average baseline podium rate of **14.2%**).\n\n**Features pushing the model's probability up:** The model places positive weight on starting grid slot P6 (`grid` = 6) (+2.3 percentage points, `SHAP = +0.0231`, `LIME = +0.2619`).\n\n**Features pushing the model's probability down:** The score is pulled downward in the model by pre-race share of the championship leader's points (`drv_pts_share` = 0.059) (-2.6 percentage points, `SHAP = -0.0263`, `LIME = -0.0285`); and pre-race championship rank P12 (`drv_pos` = 12) (-1.7 percentage points, `SHAP = -0.0165`, `LIME = -0.0116`); and prior season wins entering the round (`drv_wins` = 0) (-0.3 percentage points, `SHAP = -0.0030`, `LIME = -0.0166`).\n\n**Model reliance vs. global Milestone 1 patterns:** Globally across validation races in Milestone 1, the model relies most heavily on starting grid position (`grid` mean `|SHAP| = 0.1055`), followed by prior championship position (`drv_pos` = `0.0316`), points share (`drv_pts_share` = `0.0252`), and prior season wins (`drv_wins` = `0.0068`). These SHAP and LIME values reflect statistical patterns that the model relies on to weight each pre-race input.\n\n**Supporting Pre-Race Knowledge Graph Facts:** Prior to `2024-07-07`, **Nico Hülkenberg** had **12** Grand Prix starts at **Silverstone Circuit** in the Knowledge Graph, recording **0** wins, **0** podiums, a best finish of **P6**, and an average finish of **9.67**. Over recent seasons strictly before `2024-07-07`, constructor **Haas F1 Team** logged **93** classified finishes out of **110** race entries (a pre-race reliability rate of **84.5%**) with **0** podiums and **0** wins.\n\n**Recorded Historical Outcome:** In the actual race, Nico Hülkenberg finished **P6** (Not Podium, status: *Finished*).",
+  "shap": {
+   "grid": 0.0231,
+   "drv_pos": -0.0165,
+   "drv_pts_share": -0.0263,
+   "drv_wins": -0.003
+  },
+  "top_features": [
+   "drv_pts_share",
+   "grid"
+  ],
+  "probability": 0.1192,
+  "predicted_podium": false
+ },
+ {
+  "id": "POD-06",
+  "kind": "podium",
+  "group": "podium",
+  "intent": "podium_prediction",
+  "in_sheet": false,
+  "question": "Predict Pierre Gasly at the 2024 Monaco Grand Prix.",
+  "entities": {
+   "driver": "Pierre Gasly",
+   "year": 2024,
+   "race_name": "Monaco Grand Prix"
+  },
+  "explanation_prompt": {
+   "persona": "You are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.",
+   "context": "Target Entry: Pierre Gasly at 2024 Monaco Grand Prix\nModel: Random forest\nPredicted Podium Probability: 2.2% (0.0217)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Not Podium (Outside Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 10.0, 'drv_pos': 19.0, 'drv_pts_share': 0.0, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': -0.0677, 'drv_pos': -0.0285, 'drv_pts_share': -0.0215, 'drv_wins': -0.0024}\nLive LIME Weights (local linear fit R^2=0.054): {'grid': -0.0563, 'drv_pos': -0.0276, 'drv_pts_share': -0.015, 'drv_wins': -0.0197}\nStrongest Positive Contributions: []\nStrongest Negative Contributions: [('grid', -0.0677), ('drv_pos', -0.0285), ('drv_pts_share', -0.0215), ('drv_wins', -0.0024)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-05-26): {'Driver': 'Pierre Gasly', 'Circuit': 'Circuit de Monaco', 'Prior_Circuit_Starts': 5, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 0, 'Prior_Circuit_Best_Finish': 5, 'Prior_Circuit_Avg_Finish': 7.2}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-05-26): {'Constructor': 'Alpine F1 Team', 'Prior_Constructor_Entries_Recent': 102, 'Prior_Constructor_Classified': 83, 'Prior_Constructor_Reliability': 0.8137, 'Prior_Constructor_Podiums': 2, 'Prior_Constructor_Wins': 0}",
+   "task": "Explain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context.",
+   "full_prompt": "PERSONA:\nYou are an expert Formula 1 race strategist and data analyst explaining a pre-race podium prediction to a Formula 1 fan in clear, accurate, non-technical language.\n\nCONTEXT:\nTarget Entry: Pierre Gasly at 2024 Monaco Grand Prix\nModel: Random forest\nPredicted Podium Probability: 2.2% (0.0217)\nDecision Threshold (from Milestone 1 validation F1): 43.2% (0.432)\nPredicted Class: Not Podium (Outside Top 3)\nBase Value (average training prediction): 14.2% (0.1418)\nPre-Race Feature Values: {'grid': 10.0, 'drv_pos': 19.0, 'drv_pts_share': 0.0, 'drv_wins': 0.0}\nDefault-Imputed Features (training medians): []\nLive SHAP Contributions (in probability units): {'grid': -0.0677, 'drv_pos': -0.0285, 'drv_pts_share': -0.0215, 'drv_wins': -0.0024}\nLive LIME Weights (local linear fit R^2=0.054): {'grid': -0.0563, 'drv_pos': -0.0276, 'drv_pts_share': -0.015, 'drv_wins': -0.0197}\nStrongest Positive Contributions: []\nStrongest Negative Contributions: [('grid', -0.0677), ('drv_pos', -0.0285), ('drv_pts_share', -0.0215), ('drv_wins', -0.0024)]\nMilestone 1 Global SHAP Findings: Across 300 validation entries in Milestone 1, starting grid slot (`grid`) is the dominant feature for Random Forest (mean |SHAP| = 0.1055, or ~10.6 percentage points of podium probability), followed by prior driver championship rank (`drv_pos`, 0.0316), share of the leader's points (`drv_pts_share`, 0.0252), and season wins before the race (`drv_wins`, 0.0068), relative to an average base podium probability of 0.1418.\nPre-Race Knowledge Graph Facts (Driver at Circuit strictly before 2024-05-26): {'Driver': 'Pierre Gasly', 'Circuit': 'Circuit de Monaco', 'Prior_Circuit_Starts': 5, 'Prior_Circuit_Wins': 0, 'Prior_Circuit_Podiums': 0, 'Prior_Circuit_Best_Finish': 5, 'Prior_Circuit_Avg_Finish': 7.2}\nPre-Race Knowledge Graph Facts (Constructor reliability strictly before 2024-05-26): {'Constructor': 'Alpine F1 Team', 'Prior_Constructor_Entries_Recent': 102, 'Prior_Constructor_Classified': 83, 'Prior_Constructor_Reliability': 0.8137, 'Prior_Constructor_Podiums': 2, 'Prior_Constructor_Wins': 0}\n\nTASK:\nExplain the prediction using ONLY the context above:\n1. State the predicted podium probability, the threshold, and the predicted class.\n2. State clearly which pre-race features pushed the probability UP and which pushed it DOWN, and by roughly how many percentage points (quoting the SHAP values and noting LIME agreement).\n3. Compare the local contributions with the Milestone 1 global SHAP importance findings and incorporate the pre-race Knowledge Graph facts (prior circuit record and constructor reliability before the race date).\n4. Keep the explanation readable for a non-technical Formula 1 fan.\n5. STRICT NON-CAUSAL RULE: Never present a feature contribution as a cause of a podium (do NOT say 'caused', 'because of', 'made the driver finish on the podium', or 'guaranteed'). Frame contributions strictly as how much the statistical model relies on or weights each feature.\n6. Do not invent any feature, value, count, or fact not present in the context."
+  },
+  "fallback": "For **Pierre Gasly** entering **the 2024 Monaco Grand Prix**, the saved Milestone 1 **Random forest** estimates a podium probability of **2.2%** (`0.022`), which sits below the Milestone 1 decision threshold of **43.2%** (`0.432`) and yields a prediction of **Not finishing on the podium** (starting from an average baseline podium rate of **14.2%**).\n\n**Features pushing the model's probability up:** None of the four pre-race inputs moved the score above the baseline average for this row.\n\n**Features pushing the model's probability down:** The score is pulled downward in the model by starting grid slot P10 (`grid` = 10) (-6.8 percentage points, `SHAP = -0.0677`, `LIME = -0.0563`); and pre-race championship rank P19 (`drv_pos` = 19) (-2.9 percentage points, `SHAP = -0.0285`, `LIME = -0.0276`); and pre-race share of the championship leader's points (`drv_pts_share` = 0.000) (-2.1 percentage points, `SHAP = -0.0215`, `LIME = -0.0150`); and prior season wins entering the round (`drv_wins` = 0) (-0.2 percentage points, `SHAP = -0.0024`, `LIME = -0.0197`).\n\n**Model reliance vs. global Milestone 1 patterns:** Globally across validation races in Milestone 1, the model relies most heavily on starting grid position (`grid` mean `|SHAP| = 0.1055`), followed by prior championship position (`drv_pos` = `0.0316`), points share (`drv_pts_share` = `0.0252`), and prior season wins (`drv_wins` = `0.0068`). These SHAP and LIME values reflect statistical patterns that the model relies on to weight each pre-race input.\n\n**Supporting Pre-Race Knowledge Graph Facts:** Prior to `2024-05-26`, **Pierre Gasly** had **5** Grand Prix starts at **Circuit de Monaco** in the Knowledge Graph, recording **0** wins, **0** podiums, a best finish of **P5**, and an average finish of **7.2**. Over recent seasons strictly before `2024-05-26`, constructor **Alpine F1 Team** logged **83** classified finishes out of **102** race entries (a pre-race reliability rate of **81.4%**) with **2** podiums and **0** wins.\n\n**Recorded Historical Outcome:** In the actual race, Pierre Gasly finished **P10** (Not Podium, status: *+1 Lap*).",
+  "shap": {
+   "grid": -0.0677,
+   "drv_pos": -0.0285,
+   "drv_pts_share": -0.0215,
+   "drv_wins": -0.0024
+  },
+  "top_features": [
+   "grid",
+   "drv_pos"
+  ],
+  "probability": 0.0217,
+  "predicted_podium": false
+ }
+]
