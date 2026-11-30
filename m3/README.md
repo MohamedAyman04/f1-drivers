@@ -133,3 +133,87 @@ Honesty note: I read the held-out errors after the first improvement round. The 
 - Strict disambiguation means "Hamilton" or "Verstappen" without a season or team always triggers a question.
 - A follow-up that only names one driver replaces the whole driver list. In a head-to-head, "What about Bottas?" therefore leaves one driver, and the user gets asked for the second.
 - There's no fuzzy matching for typos ("Verstapen") and no relative time ("last season").
+
+---
+
+# Milestone 3 — Part 3 (Member 3): LLM layer, model comparison, evaluation
+
+```bash
+# API key: free Groq key (console.groq.com, as in Labs 7-9). Never committed:
+echo "GROQ_API_KEY=gsk_..." > llm_keys.txt      # gitignored; or: export GROQ_API_KEY=...
+python m3/llm.py                                # self-checks (prompt sections, fallback on a dead endpoint)
+python m3/eval_llm.py check                     # metric self-checks
+python m3/eval_llm.py contexts                  # Neo4j + saved M1 model -> freeze rows/podium contexts (llm_contexts.json)
+python m3/eval_llm.py run --version v1          # baseline: 3 models x {zero,few}-shot x 50 items (cached, resumable)
+python m3/eval_llm.py run --version v2          # improved prompt, same rows
+python m3/eval_llm.py report                    # llm_report.md, llm_metrics.json, llm_grading_sheet_40.csv (also printed)
+```
+
+| File | What |
+|---|---|
+| `m3/llm.py` | Persona/Context/Task grounded prompt (v1 baseline, v2 improved), few-shot blocks, `call_llm` (stdlib HTTP, OpenAI-compatible: Groq / OpenRouter / Ollama), `fallback_reading`, `explain_podium`, `answer_turn`, `chat_turn` (side-by-side models + logging) |
+| `m3/eval_llm.py` | frozen contexts, runner, the six metrics, report, 40-item grading sheet |
+| `m3/eval/results/llm_contexts.json` | the 50 frozen contexts: every model sees exactly the same rows |
+| `m3/eval/results/llm_answers.json` | every answer + its prompt, keyed `version\|shot\|model\|item` (`v2a` = first v2 few-shot attempt, kept) |
+| `m3/eval/results/llm_report.md` / `llm_metrics.json` | metric tables, zero vs few, before/after, error analysis |
+| `m3/eval/results/llm_grading_sheet_40.csv` | 10 intents x 4 questions x 3 models; Rater 1 / Rater 2 fluency (1-5) and causal flag columns left blank for hand scoring |
+| `m3/logs/turns.jsonl` | turn log (gitignored) |
+
+## API for the Streamlit app (Member 4)
+
+```python
+from m3.llm import MODELS, chat_turn
+turn = chat_turn(session, message, [model_a, model_b], few_shot=True)   # session = PipelineSession(predictor=...)
+for a in turn["answers"]:      # one column per model
+    a["model"], a["answer"], a["error"]   # error is None or exactly "API connection error"; answer then = direct reading of the rows
+```
+`turn` also keeps everything `PipelineSession.step` returns (intent, entities, retrieval trace, podium result). Clarifying questions and out-of-scope refusals are fixed text (no LLM call). Each model's answer is logged as one JSON line with message, intent, entities, template, Cypher, params, retrieved rows, prompt, answer, model, latency and input/output tokens.
+
+## Prompt design
+- **Persona:** "PitWall", an F1 data analyst who may only state facts from the retrieved rows.
+- **Context:** question, detected intent, extracted entities, the session cache on follow-up turns, template id, the rows (max 10), and a fixed data-scope note (1950-2024 GP races; no sprints, laps, tyres, weather, penalties, salaries; pit stops from 2011, Q1-Q3 from 1994). Empty / out-of-scope contexts say so explicitly.
+- **Task:** use only the context, quote numbers and names exactly, say when there is no data, state the scope, add no count or name.
+- **Few-shot:** three worked answers (a real Vettel-2013 row from the same template, an empty result, an out-of-scope refusal), none of them in the test sets. Podium: one worked explanation with a fictional "Driver X".
+- **Podium explanations** reuse Member 2's prompt (feature values, live SHAP/LIME, global SHAP, pre-race KG facts); v2 adds a contribution table.
+
+## Models
+Three families and sizes on Groq's free tier: `openai/gpt-oss-20b` (OpenAI, 20B MoE, reasoning hidden), `qwen/qwen3.8-27b` (Alibaba, 27B, reasoning off), `allam-2-7b` (SDAIA, 7B). Temperature 0. (`llama-3.1-8b-instant` was the planned Meta model but is not offered to this key.)
+
+## Metrics (automatic, per answer)
+- **Correctness:** share of gold values quoted. Gold = named columns of the rows the template returned at evaluation time (`KEY_COLUMNS`); numbers may be rounded or shown as % (0.8313 -> 83.1%).
+- **Faithfulness:** no number and no driver/constructor name (found with Member 1's `extract`) that is absent from the context. Counts must match exactly; decimals may be rounded/truncated.
+- **Out-of-scope refusal:** OOS + empty-result items whose answer says there is no data and adds nothing.
+- **Explanation fidelity:** podium explanation names both top-2 |SHAP| features, uses no causal phrasing ("due to", "led to", "ensures", ...), and has no unsupported number.
+- **Latency / tokens:** from the API `usage` field; rate-limit waits excluded.
+
+Calibration: the deterministic fallback reading scores 1.0 on all four quality metrics, so a score below 1 is the model, not the checker. While reading the first results, five checker false positives were fixed before any comparison (curly apostrophes in refusals, list numbering, number words, unicode minus, "will finish" counted as causal).
+
+## Results (50 items: 40-item sheet + 4 empty + 4 follow-up + 2 extra podium cases)
+
+| prompt | shot | model | correctness | faithfulness | OOS refusal | expl. fidelity | latency s | in tok | out tok |
+|---|---|---|---|---|---|---|---|---|---|
+| v1 | zero | gpt-oss-20b | 0.972 | 0.98 | 1.0 | 1.0 | 0.67 | 654 | 148 |
+| v1 | zero | qwen3.8-27b | 0.963 | 1.0 | 1.0 | 1.0 | 0.94 | 660 | 87 |
+| v1 | zero | allam-2-7b | 0.796 | 0.68 | 1.0 | 0.0 | 0.59 | 736 | 181 |
+| v1 | few | gpt-oss-20b | 1.0 | 1.0 | 1.0 | 1.0 | 5.95* | 975 | 138 |
+| v1 | few | qwen3.8-27b | 0.969 | 1.0 | 1.0 | 1.0 | 6.50* | 1026 | 85 |
+| v1 | few | allam-2-7b | 0.538 | 0.60 | 0.75 | 0.0 | 9.63* | 1154 | 185 |
+| v2 | zero | gpt-oss-20b | 0.968 | 1.0 | 1.0 | 0.833 | 0.87 | 723 | 143 |
+| v2 | zero | qwen3.8-27b | 0.969 | 1.0 | 1.0 | 1.0 | 1.09 | 725 | 95 |
+| v2 | zero | allam-2-7b | 0.772 | 0.74 | 0.75 | 0.667 | 0.70 | 793 | 124 |
+| v2 | few | allam-2-7b | 0.399 | 0.44 | 0.625 | 0.0 | 1.26 | 1210 | 143 |
+| v2a | few | gpt-oss-20b | 0.964 | 1.0 | 1.0 | 1.0 | | | |
+| v2a | few | qwen3.8-27b | 0.972 | 1.0 | 1.0 | 1.0 | | | |
+
+\* v1 few-shot latencies were measured during a network outage (SSL drops, retried); v2 latencies (~1 s) are the representative ones. Full table, including the final v2 few-shot rows for gpt-oss/qwen, in `m3/eval/results/llm_report.md`.
+
+**Zero-shot vs few-shot.** For the two larger models few-shot changes little (gpt-oss correctness 0.972 -> 1.0 on v1; qwen 0.963 -> 0.969) and costs ~+50% input tokens. For the 7B model few-shot *hurts* everything (v1 correctness 0.796 -> 0.538, faithfulness 0.68 -> 0.60, refusal 1.0 -> 0.75): it copies the examples' numbers and layout (e.g. "the 35% threshold" from the worked podium example) instead of reading the rows. Deploy few-shot only for the larger models.
+
+**Before/after.** Weakest v1 metric: **explanation fidelity** (mean 0.667 over the six configs; allam 0.0, mostly SHAP values converted into wrong percentages, plus causal wording under few-shot). Improvement (v2): (1) context formatting — a ranked *contribution table* in plain-language feature names with percentage points already computed (SHAP x 100, signed) and the top two marked "MUST MENTION"; rows shown as `Row n: Field = value` instead of JSON; (2) stricter grounding rules — start with the answer, copy every number/name/year, compute nothing new, say which part is missing. Result: explanation fidelity mean 0.667 -> 0.750; allam zero-shot 0.0 -> 0.667, allam causal-free (few) 0.167 -> 1.0, top-2 features named (few) 0.5 -> 0.917; allam zero-shot faithfulness 0.68 -> 0.74. Trade-off: allam's zero-shot OOS refusal dropped 1.0 -> 0.75 and gpt-oss zero-shot fidelity 1.0 -> 0.833 (one explanation named only one of the top two features). The first v2 few-shot attempt (`v2a`) still showed the QA example rows in the old JSON layout; re-rendering them in the v2 row layout lifted allam few-shot faithfulness 0.34 -> 0.44 and refusal 0.375 -> 0.625, still below its zero-shot scores.
+
+**Error analysis (LLM stage).** gpt-oss and qwen: no hallucinated values; misses are omissions (e.g. listing six transferred drivers without the count "6") and paraphrase ("Australia" for nationality "Australian"). allam-2-7b: hallucination from memory (Verstappen and Pérez "in the 2018 season", Alonso "born June 30, 1981", Carlos Sainz placed on the 2023 Monaco podium), misread rows (head-to-head "wins" taken from the Ahead column), preambles restating the instructions, and invented derived numbers in podium explanations. Upstream issues seen in the contexts: pit-stop `Longest/Avg_Stop_Seconds` include red-flag stoppages (2,483 s), so averages are inflated (Member 2 template).
+
+## Remaining limitations (LLM layer)
+- Groq free tier: 200k tokens/day per model; a full 300-call run uses ~200k per model, so a second full run the same day waits for the refill (`eval_llm.py run` honours `retry-after` and resumes from cache).
+- Automatic metrics are string/number matching: a correct paraphrase ("Australia") or a correct but unrequested extra figure can be scored down; a wrong claim with no number or F1 name (e.g. "he dominated") is not caught. The 40-item hand-graded sheet covers fluency and causal language.
+- The 7B model is not reliable for grounded answers even with v2; use gpt-oss-20b or qwen3.8-27b in the chat.
