@@ -399,23 +399,60 @@ def report(models: list[str], sheet_version: str = "v2", sheet_shot: str = "few"
     sheet = OUT / "llm_grading_sheet_40.csv"
     order = {k: n for n, k in enumerate(SHEET_INTENTS)}
     sheet_items = sorted((i for i in items.values() if i["in_sheet"]), key=lambda i: (order[i["intent"]], i["id"]))
+    rated = {}  # keep human ratings already typed into the sheet (utf-8-sig: Excel adds a BOM)
+    if sheet.exists():
+        for r in csv.DictReader(sheet.open(encoding="utf-8-sig")):
+            rated[(r["item_id"], r["model"])] = [r.get(c, "").strip() for c in RATER_COLS]
     with sheet.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["item_id", "intent", "question", "model", "prompt", "answer", "api_error",
-                    "rater_1_fluency_1_to_5", "rater_2_fluency_1_to_5", "causal_language_flag_0_or_1", "auto_causal_hint"])
+        w.writerow(["item_id", "intent", "question", "model", "prompt", "answer", "api_error", *RATER_COLS, "auto_causal_hint"])
         for it in sheet_items:
             for m in models:
                 a = cache.get(f"{sheet_version}|{sheet_shot}|{m}|{it['id']}")
                 if a is None:
                     continue
                 w.writerow([it["id"], it["intent"], it["question"], m, f"{sheet_version}/{sheet_shot}-shot", a["answer"],
-                            a["error"] or "", "", "", "", int(bool(CAUSAL_RE.search(a["answer"])))])
+                            a["error"] or "", *rated.get((it["id"], m), ["", "", ""]),
+                            int(bool(CAUSAL_RE.search(a["answer"])))])
                 print(f"[{it['id']} | {it['intent']} | {m}]\nQ: {it['question']}\nA: {a['answer']}\n")
+    summary = human_summary(rated, models)
+    if summary:
+        with (OUT / "llm_report.md").open("a", encoding="utf-8") as f:
+            f.write("\n\n" + summary + "\n")
+        print(summary)
     print(_table(rows))
     print(f"\nwrote {OUT / 'llm_report.md'}, {OUT / 'llm_metrics.json'}, {sheet} ({len(sheet_items)} items x {len(models)} models)")
 
 
+RATER_COLS = ["rater_1_fluency_1_to_5", "rater_2_fluency_1_to_5", "causal_language_flag_0_or_1"]
+
+
+def human_summary(rated: dict, models: list) -> str:
+    """Per-model mean fluency per rater, causal-flag rate, and rater agreement (exact and within 1 point)."""
+    def nums(vals):
+        return [int(v) for v in vals if v in ("1", "2", "3", "4", "5")]
+    lines = ["## Human ratings (40-item sheet, v2 few-shot)", "",
+             "| model | rater 1 mean fluency | rater 2 mean fluency | causal flagged | n rated |", "|---|---|---|---|---|"]
+    any_rating = False
+    for m in models:
+        rs = [v for (_, mm), v in rated.items() if mm == m]
+        r1, r2 = nums(v[0] for v in rs), nums(v[1] for v in rs)
+        cz = [v[2] for v in rs if v[2] in ("0", "1")]
+        any_rating |= bool(r1 or r2)
+        mean = lambda x: f"{sum(x) / len(x):.2f}" if x else "-"
+        lines.append(f"| {m} | {mean(r1)} | {mean(r2)} | {cz.count('1')}/{len(cz)} | {max(len(r1), len(r2))} |")
+    pairs = [(int(v[0]), int(v[1])) for v in rated.values() if v[0] in "12345" and v[1] in "12345" and v[0] and v[1]]
+    if pairs:
+        exact = sum(a == b for a, b in pairs) / len(pairs)
+        near = sum(abs(a - b) <= 1 for a, b in pairs) / len(pairs)
+        lines += ["", f"Rater agreement over {len(pairs)} answers: exact {exact:.2f}, within 1 point {near:.2f}."]
+    return "\n".join(lines) if any_rating else ""
+
+
 def self_check() -> None:
+    s = human_summary({("Q", "m"): ["5", "4", "0"], ("R", "m"): ["3", "3", "1"]}, ["m"])
+    assert "| m | 4.00 | 3.50 | 1/2 | 2 |" in s and "exact 0.50, within 1 point 1.00" in s, s
+    assert human_summary({("Q", "m"): ["", "", ""]}, ["m"]) == ""
     assert _value_in("They were 83.1% reliable", 0.8313) and _value_in("He scored 291 points", 291.0)
     assert _value_in("born on 29 July 1981", "1981-07-29") and not _value_in("born 1980", "1981-07-29")
     assert _value_in("Verstappen won", "Max Verstappen") and not _value_in("Hamilton won", "Max Verstappen")
